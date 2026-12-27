@@ -8,6 +8,9 @@
     <AssemblyName>SafeSave</AssemblyName>
     <RootNamespace>SafeSave</RootNamespace>
     <UseWPF>true</UseWPF>
+    <!-- Linked sources live outside this project cone; the temp-project markup
+         compilation loses them (MC3050). Classic in-place pass works. -->
+    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
     <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
@@ -36,9 +39,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\SafeSave\**\*.cs">
-      <Link>SafeSave\%(RecursiveDir)%(Filename)%(Extension)</Link>
-    </Compile>
+    <Compile Include="..\SafeSave\**\*.cs" />
     <Page Include="..\SafeSave\UI\**\*.xaml">
       <Link>UI\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </Page>
