@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -67,6 +68,48 @@ namespace SafeSave.UI
             catch
             {
             }
+        }
+
+        // v1.0.6: our windows are shown MODELESS. Every Revit fatal crash so
+        // far happened around a modal ShowDialog on the pilot machine
+        // (first-run in v1.0.2; Settings in v1.0.4/v1.0.5), while modeless
+        // windows (status pane, first-run prompt) work reliably. One open
+        // instance per window type: re-clicking the ribbon/panel button
+        // brings the existing window to the front instead of stacking copies.
+        private static readonly Dictionary<Type, Window> OpenModelessByType =
+            new Dictionary<Type, Window>();
+
+        /// <summary>Show a window modeless (owned by Revit, centred). UI thread only.</summary>
+        public static void ShowModeless(Window window, UIApplication uiApp)
+        {
+            if (window == null) return;
+            Type key = window.GetType();
+            Window existing;
+            if (OpenModelessByType.TryGetValue(key, out existing) && existing != null)
+            {
+                try
+                {
+                    existing.Activate();
+                    existing.Focus();
+                    return;
+                }
+                catch
+                {
+                    // Fall through and show the new instance.
+                }
+            }
+            SetOwner(window, uiApp);
+            OpenModelessByType[key] = window;
+            window.Closed += delegate(object sender, EventArgs e)
+            {
+                Window current;
+                if (OpenModelessByType.TryGetValue(key, out current) &&
+                    object.ReferenceEquals(current, window))
+                {
+                    OpenModelessByType.Remove(key);
+                }
+            };
+            window.Show();
         }
 
         /// <summary>Show a dialog; returns DialogResult as a nullable bool (Esc = null).</summary>

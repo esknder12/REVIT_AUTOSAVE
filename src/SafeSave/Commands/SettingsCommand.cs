@@ -18,11 +18,9 @@ namespace SafeSave.Commands
                 App.Context.UiApp = commandData.Application;
                 App.Context.Logger.Info("SettingsCommand",
                     "Settings clicked; opening Settings window.");
-                bool? result = RevitWindowHelper.ShowDialog(
+                RevitWindowHelper.ShowModeless(
                     new SettingsWindow(App.Context), commandData.Application);
-                App.Context.Logger.Info("SettingsCommand",
-                    "Settings window closed (" +
-                    (result.HasValue ? result.Value.ToString() : "cancelled") + ").");
+                App.Context.Logger.Info("SettingsCommand", "Settings window opened (non-modal).");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)

@@ -184,14 +184,16 @@ namespace SafeSave.Engine
                 return;
             }
 
-            // Allowed: lock Revit with the Saving window and save at once.
+            // Allowed: save at once. v1.0.6: deliberately NO popup window
+            // around the save - showing our own window from the ExternalEvent
+            // handler while Revit saves was implicated in the fatal crashes,
+            // and Revit shows its own save progress anyway.
             _context.Logger.Info("SaveHandler",
                 "Gate allowed " + request.Kind + " for " + title + "; saving now.");
             bool syncFailed = false;
             string syncError = null;
             Exception saveError = null;
             Stopwatch watch = Stopwatch.StartNew();
-            SavingWindow window = ShowSavingWindow(state, wantsSync && !wantsSave, title);
 
             _context.Tracker.SetSaving(state, wantsSave);
             _context.Tracker.SetSyncing(state, wantsSync);
@@ -254,10 +256,6 @@ namespace SafeSave.Engine
                 watch.Stop();
                 _context.Tracker.SetSaving(state, false);
                 _context.Tracker.SetSyncing(state, false);
-                if (window != null)
-                {
-                    window.Finish();
-                }
             }
 
             if (saveError != null)
@@ -573,7 +571,6 @@ namespace SafeSave.Engine
                 return;
             }
 
-            SavingWindow window = ShowSavingWindow(state, false, title);
             _context.Tracker.SetSaving(state, true);
             try
             {
@@ -607,29 +604,13 @@ namespace SafeSave.Engine
             finally
             {
                 _context.Tracker.SetSaving(state, false);
-                if (window != null) window.Finish();
             }
         }
 
         // ------------------------------------------------------------------
-        private SavingWindow ShowSavingWindow(DocumentState state, bool syncOnly, string title)
-        {
-            try
-            {
-                string windowTitle = syncOnly ? Strings.Saving_SyncTitle : Strings.Saving_Title;
-                string body = string.Format(syncOnly ? Strings.Saving_SyncText : Strings.Saving_Text, title);
-                SavingWindow window = new SavingWindow(windowTitle, body);
-                RevitWindowHelper.SetOwner(window, _context.UiApp);
-                window.ShowForSave();
-                _context.Logger.Info("SaveHandler", "Saving window shown for " + title + ".");
-                return window;
-            }
-            catch (Exception ex)
-            {
-                _context.Logger.Warn("SaveHandler", "Saving window failed: " + ex.Message);
-                return null;
-            }
-        }
+        // v1.0.6: the "Saving..." popup window is no longer shown around
+        // saves (see DoSaveOrSync). SavingWindow remains in the codebase
+        // unused, in case it is ever reintroduced behind a setting.
 
         private Document ResolveDocument(UIApplication uiApp, DocumentState state)
         {

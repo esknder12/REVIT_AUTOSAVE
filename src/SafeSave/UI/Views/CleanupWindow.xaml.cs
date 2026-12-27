@@ -28,6 +28,11 @@ namespace SafeSave.UI.Views
             };
         }
 
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
         private void OnBrowseClick(object sender, RoutedEventArgs e)
         {
             string folder = FolderBrowser.SelectFolder(Strings.Cleanup_FolderLabel, _viewModel.Folder);

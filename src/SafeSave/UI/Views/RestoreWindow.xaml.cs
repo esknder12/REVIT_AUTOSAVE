@@ -55,7 +55,7 @@ namespace SafeSave.UI.Views
                 string copyPath = Path.Combine(folder, Path.GetFileName(path));
                 File.Copy(path, copyPath, false);
 
-                DialogResult = true; // close first so Revit can activate the copy
+                Close(); // close first so Revit can activate the copy (modeless, v1.0.6)
                 _context.OpenDocumentCopy(copyPath);
                 _context.AddActivity(Core.Models.ActivityKind.Info,
                     string.Format(Strings.Activity_SavedManual, Path.GetFileName(copyPath), DateTime.Now.ToString("HH:mm")));
@@ -65,6 +65,11 @@ namespace SafeSave.UI.Views
                 MessageBox.Show(this, string.Format(Strings.Restore_OpenFailed, ex.Message),
                     Strings.Restore_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private string SelectedPath()

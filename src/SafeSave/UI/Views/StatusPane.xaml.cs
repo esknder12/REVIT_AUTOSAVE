@@ -28,7 +28,7 @@ namespace SafeSave.UI.Views
             {
                 try
                 {
-                    RevitWindowHelper.ShowDialog(
+                    RevitWindowHelper.ShowModeless(
                         new RestoreWindow(_context, _viewModel.CurrentProjectFolderName),
                         _context.UiApp);
                 }
@@ -42,7 +42,7 @@ namespace SafeSave.UI.Views
             {
                 try
                 {
-                    RevitWindowHelper.ShowDialog(new SettingsWindow(_context), _context.UiApp);
+                    RevitWindowHelper.ShowModeless(new SettingsWindow(_context), _context.UiApp);
                 }
                 catch (Exception ex)
                 {

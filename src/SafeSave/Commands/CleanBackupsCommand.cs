@@ -31,9 +31,9 @@ namespace SafeSave.Commands
                 }
                 App.Context.Logger.Info("CleanBackupsCommand",
                     "Clean backups clicked; opening cleanup window.");
-                RevitWindowHelper.ShowDialog(
+                RevitWindowHelper.ShowModeless(
                     new CleanupWindow(App.Context, initialFolder), commandData.Application);
-                App.Context.Logger.Info("CleanBackupsCommand", "Cleanup window closed.");
+                App.Context.Logger.Info("CleanBackupsCommand", "Cleanup window opened (non-modal).");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)

@@ -57,7 +57,14 @@ namespace SafeSave.UI.Views
                 _context.RequestApplyBackupCount(active.Key, effective.MaximumBackups);
             }
 
-            DialogResult = true;
+            // Modeless (v1.0.6): DialogResult cannot be set on a non-modal
+            // window; Close() is the equivalent.
+            Close();
+        }
+
+        private void OnCancelClick(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private void OnBrowseSnapshotFolder(object sender, RoutedEventArgs e)

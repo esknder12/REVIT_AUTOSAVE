@@ -79,7 +79,7 @@
       <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Restore_Note}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
       <StackPanel Grid.Column="1" Orientation="Horizontal">
         <Button Content="{x:Static res:Strings.Restore_ShowInFolder}" Style="{StaticResource BaseButton}" MinWidth="120" Click="OnShowInFolderClick" />
-        <Button Content="{x:Static res:Strings.Restore_Cancel}" Style="{StaticResource BaseButton}" MinWidth="90" Margin="8,0,0,0" IsCancel="True" />
+        <Button Content="{x:Static res:Strings.Restore_Cancel}" Style="{StaticResource BaseButton}" MinWidth="90" Margin="8,0,0,0" IsCancel="True" Click="OnCancelClick" />
         <Button Content="{x:Static res:Strings.Restore_OpenCopy}" Style="{StaticResource PrimaryButton}" MinWidth="120" Margin="8,0,0,0" IsDefault="True" Click="OnOpenCopyClick" />
       </StackPanel>
     </Grid>

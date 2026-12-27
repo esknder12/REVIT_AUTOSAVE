@@ -27,9 +27,9 @@ namespace SafeSave.Commands
                 }
                 App.Context.Logger.Info("RestoreCommand",
                     "Restore clicked; opening restore window.");
-                RevitWindowHelper.ShowDialog(
+                RevitWindowHelper.ShowModeless(
                     new RestoreWindow(App.Context, initialProject), commandData.Application);
-                App.Context.Logger.Info("RestoreCommand", "Restore window closed.");
+                App.Context.Logger.Info("RestoreCommand", "Restore window opened (non-modal).");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)
