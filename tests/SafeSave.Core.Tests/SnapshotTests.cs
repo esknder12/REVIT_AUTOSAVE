@@ -9,26 +9,47 @@ namespace SafeSave.Core.Tests
     public class SnapshotTests
     {
         [Fact]
-        public void FileNameRoundTripsNumbered()
+        public void PlainNumberedNameRoundTrips()
         {
-            DateTime ts = new DateTime(2026, 12, 27, 14, 25, 30);
-            string name = SnapshotNaming.BuildSnapshotFileName("Tower-A.rvt", ts, 1);
-            Assert.Equal("Tower-A_20261227_142530.0001.rvt", name);
+            string name = SnapshotNaming.BuildSnapshotFileName("Tower-A.rvt", 1);
+            Assert.Equal("Tower-A.0001.rvt", name);
 
             SnapshotInfo info;
             Assert.True(SnapshotNaming.TryParseSnapshotFileName(name, out info));
             Assert.Equal("Tower-A", info.ProjectName);
-            Assert.Equal(ts, info.Timestamp);
+            Assert.Equal(1, info.Sequence);
+            // No timestamp in the name; engine fills it from file time.
+            Assert.Equal(DateTime.MinValue, info.Timestamp);
         }
 
         [Fact]
         public void SequenceIsFormattedAndKindTokenGone()
         {
-            string name = SnapshotNaming.BuildSnapshotFileName(
-                "Proj.rvt", new DateTime(2026, 1, 2, 3, 4, 5), 3);
-            Assert.EndsWith(".0003.rvt", name);
+            string name = SnapshotNaming.BuildSnapshotFileName("Proj.rvt", 3);
+            Assert.Equal("Proj.0003.rvt", name);
             Assert.DoesNotContain("autosave", name);
             Assert.DoesNotContain("manual", name);
+        }
+
+        [Fact]
+        public void PilotExampleProjectNamePlusSequenceOnly()
+        {
+            Assert.Equal("XAPARTMENT_271226.0001.rvt",
+                SnapshotNaming.BuildSnapshotFileName("XAPARTMENT_271226.rvt", 1));
+            Assert.Equal("XAPARTMENT_271226.0002.rvt",
+                SnapshotNaming.BuildSnapshotFileName("XAPARTMENT_271226.rvt", 2));
+            Assert.Equal("GETENET RETA RES_231026.0003.rvt",
+                SnapshotNaming.BuildSnapshotFileName("GETENET RETA RES_231026.rvt", 3));
+        }
+
+        [Fact]
+        public void TimestampedNumberedNamesStillParse()
+        {
+            SnapshotInfo info;
+            Assert.True(SnapshotNaming.TryParseSnapshotFileName(
+                "GETENET RETA RES_231026_20261227_141705.0001.rvt", out info));
+            Assert.Equal("GETENET RETA RES_231026", info.ProjectName);
+            Assert.Equal(new DateTime(2026, 12, 27, 14, 17, 5), info.Timestamp);
         }
 
         [Fact]
@@ -54,7 +75,8 @@ namespace SafeSave.Core.Tests
         {
             SnapshotInfo info;
             Assert.False(SnapshotNaming.TryParseSnapshotFileName("Tower-A.rvt", out info));
-            Assert.False(SnapshotNaming.TryParseSnapshotFileName("Tower-A.0001.rvt", out info));
+            // Note: "Tower-A.0001.rvt" is the v1.0.14 plain format and DOES
+            // parse - covered by PlainNumberedNameRoundTrips above.
             Assert.False(SnapshotNaming.TryParseSnapshotFileName(null, out info));
         }
 

@@ -19,7 +19,8 @@ namespace SafeSave.Engine
 
     /// <summary>
     /// Recovery snapshots (spec: SnapshotService). After a successful save the
-    /// saved file is copied to  &lt;SnapshotFolder&gt;\&lt;Project&gt;\&lt;Project&gt;_yyyyMMdd_HHmmss_&lt;kind&gt;.rvt
+    /// saved file is copied beside the project file (or into a custom
+    /// SnapshotFolder) as <Project>.0001.rvt, <Project>.0002.rvt, ... (v1.0.14)
     /// in the background, verified by file size, then pruned to the retention
     /// limits (last N, total size). The active model's path is never touched.
     /// Snapshots cover file-based models only; cloud models rely on cloud history.
@@ -92,15 +93,17 @@ namespace SafeSave.Engine
                 string folder = GetSnapshotRoot(sourcePath, settings);
                 Directory.CreateDirectory(folder);
 
-                // Revit-style numbered snapshot beside the project file:
-                // <Project>_<yyyyMMdd_HHmmss>.0001.rvt, .0002 within the
-                // same second or on collision with an existing file.
-                DateTime stamp = DateTime.Now;
+                // Plain numbered snapshot beside the project file
+                // (v1.0.14, pilot request): project name + sequence ONLY,
+                // e.g. XAPARTMENT_271226.0001.rvt, .0002, .0003 - no date,
+                // time or other text. Next number is one past this
+                // project's highest existing sequence; an existing file
+                // is never overwritten.
                 string dest;
-                int sequence = 1;
+                int sequence = GetNextSnapshotSequence(folder, projectFileName);
                 while (true)
                 {
-                    string fileName = SnapshotNaming.BuildSnapshotFileName(projectFileName, stamp, sequence);
+                    string fileName = SnapshotNaming.BuildSnapshotFileName(projectFileName, sequence);
                     dest = Path.Combine(folder, fileName);
                     if (!File.Exists(dest)) break;
                     sequence++;
@@ -130,6 +133,21 @@ namespace SafeSave.Engine
                 _logger.Error("SnapshotService", "Snapshot copy failed for " + sourcePath, ex);
                 return result;
             }
+        }
+
+        /// <summary>Next plain-numbered sequence (.0001, .0002, ...) for a
+        /// project in a folder: one past the highest existing sequence.</summary>
+        private int GetNextSnapshotSequence(string folder, string projectFileName)
+        {
+            int max = 0;
+            foreach (SnapshotInfo info in ListSnapshotsInFolder(folder, projectFileName))
+            {
+                if (info.Sequence > max)
+                {
+                    max = info.Sequence;
+                }
+            }
+            return max + 1;
         }
 
         /// <summary>Delete oldest snapshots beyond the count/size limits. Never deletes the newest.</summary>

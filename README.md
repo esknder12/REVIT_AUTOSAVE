@@ -10,7 +10,7 @@ scratch in C#/WPF against the Revit API, with no third-party runtime dependencie
 
 > Working release name: **SafeSave**. Built for Revit **2023, 2024, 2025, 2026 and 2027**.
 
-**⬇ Download the installer:** [SafeSave-Setup-1.0.13.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.13)
+**⬇ Download the installer:** [SafeSave-Setup-1.0.14.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.14)
 Run it on the PC with Revit installed — it detects your Revit version(s) and installs the matching payload. Then restart Revit: the **SafeSave** tab appears in the ribbon.
 
 ## What it does
@@ -21,7 +21,7 @@ Run it on the PC with Revit installed — it detects your Revit version(s) and i
 | Locking save | When the interval ends Revit locks briefly behind a “Saving your project” window (no buttons, no Snooze/Skip/Cancel) and unlocks itself. |
 | Never breaks work | If a command, transaction, edit mode or dialog is active, the save waits (“Finish your command to save”) and runs as soon as you finish. |
 | Visible skips | Never-saved, read-only, detached, linked, central-opened-directly and low-disk cases are skipped with the reason shown in the status panel and activity list. |
-| Recovery snapshots | After each successful save a timestamped copy is verified by file size in `%LocalAppData%\SafeSave\Snapshots\<Project>\` (outside cloud-synced folders). Retention: last 10 per project, 10 GB total. **Restore opens a copy — the original is never overwritten.** |
+| Recovery snapshots | After each successful save a verified copy is saved beside the project file (same folder, no subfolder) named `<Project>.0001.rvt`, `<Project>.0002.rvt`, `<Project>.0003.rvt`, .... Retention: last 10 per project, 10 GB total. **Restore opens a copy — the original is never overwritten.** |
 | Team sync | Optional, off by default, separate 30-minute interval, comment template (`SafeSave {user} {time}`), your choice of what to relinquish, a small random delay so PCs don’t sync together, and silent local-save + retry when the server is busy. |
 | Backup cleanup | Scans a folder for Revit numbered backups (`Name.0001.rvt/.rfa`), previews them, always keeps the newest, and moves the rest to the Recycle Bin. Central models are never touched. |
 | On/off per project | The ribbon **Auto-save** button toggles protection for the current project only. |

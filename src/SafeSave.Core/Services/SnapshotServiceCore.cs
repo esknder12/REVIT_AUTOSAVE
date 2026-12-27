@@ -17,6 +17,11 @@ namespace SafeSave.Core.Services
         public string ProjectName { get; set; }
         public DateTime Timestamp { get; set; }
         public SnapshotKind Kind { get; set; }
+
+        /// <summary>Sequence from a plain numbered name (v1.0.14:
+        /// Project.0002.rvt -> 2). 0 for legacy timestamped names.</summary>
+        public int Sequence { get; set; }
+
         public long SizeBytes { get; set; }
 
         public string SizeDisplay
@@ -31,10 +36,11 @@ namespace SafeSave.Core.Services
     }
 
     /// <summary>
-    /// Snapshot file naming (v1.0.12, pilot request): Revit-style numbered
-    /// backups beside the project file, e.g. Tower-A_20261227_142530.0001.rvt
-    /// (sequence .0001, .0002, ... within the same second). The pre-v1.0.12
-    /// format Tower-A_20261227_142530_autosave.rvt still parses so older
+    /// Snapshot file naming (v1.0.14, pilot request): beside the project
+    /// file, project name + sequence ONLY - e.g. XAPARTMENT_271226.0001.rvt,
+    /// .0002, .0003 (no date, time or other text). The v1.0.12 format
+    /// Tower-A_20261227_142530.0001.rvt and the pre-v1.0.12 format
+    /// Tower-A_20261227_142530_autosave.rvt still parse so older
     /// snapshots remain restorable.
     /// </summary>
     public static class SnapshotNaming
@@ -46,6 +52,13 @@ namespace SafeSave.Core.Services
         // v1.0.12 format: Project_yyyyMMdd_HHmmss.NNNN.rvt (Revit-style sequence).
         private static readonly Regex NumberedPattern = new Regex(
             @"^(?<project>.+)_(?<date>\d{8})_(?<time>\d{6})\.(?<seq>\d{4})(?<ext>\.[^.]+)$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // v1.0.14 format: Project.NNNN.rvt (project name + sequence only).
+        // Tried AFTER NumberedPattern so v1.0.12 timestamped names keep
+        // their parsed project/timestamp.
+        private static readonly Regex PlainNumberedPattern = new Regex(
+            @"^(?<project>.+)\.(?<seq>\d{4,})(?<ext>\.[^.]+)$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static string SanitizeProjectName(string projectFileName)
@@ -74,7 +87,9 @@ namespace SafeSave.Core.Services
             return cleaned.Length == 0 ? "Project" : cleaned;
         }
 
-        public static string BuildSnapshotFileName(string projectFileName, DateTime timestamp, int sequence)
+        /// <summary>Snapshot name: project name + sequence only, e.g.
+        /// XAPARTMENT_271226.0001.rvt (v1.0.14 pilot request).</summary>
+        public static string BuildSnapshotFileName(string projectFileName, int sequence)
         {
             string ext = Path.GetExtension(projectFileName ?? string.Empty);
             if (string.IsNullOrWhiteSpace(ext))
@@ -83,10 +98,8 @@ namespace SafeSave.Core.Services
             }
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "{0}_{1}_{2}.{3:D4}{4}",
+                "{0}.{1:D4}{2}",
                 SanitizeProjectName(projectFileName),
-                timestamp.ToString("yyyyMMdd"),
-                timestamp.ToString("HHmmss"),
                 Math.Max(1, sequence),
                 ext.ToLowerInvariant());
         }
@@ -100,16 +113,32 @@ namespace SafeSave.Core.Services
             }
             Match m = NumberedPattern.Match(fileName);
             bool numbered = m.Success;
+            bool plain = false;
             if (!numbered)
             {
-                m = Pattern.Match(fileName);
-                if (!m.Success)
+                m = PlainNumberedPattern.Match(fileName);
+                plain = m.Success;
+                if (!plain)
+                {
+                    m = Pattern.Match(fileName);
+                    if (!m.Success)
+                    {
+                        return false;
+                    }
+                }
+            }
+            DateTime ts = DateTime.MinValue;
+            int sequence = 0;
+            if (plain)
+            {
+                // No timestamp in the name: the engine layer fills
+                // Timestamp from the file's last-write time.
+                if (!int.TryParse(m.Groups["seq"].Value, out sequence))
                 {
                     return false;
                 }
             }
-            DateTime ts;
-            if (!DateTime.TryParseExact(
+            else if (!DateTime.TryParseExact(
                     m.Groups["date"].Value + m.Groups["time"].Value,
                     "yyyyMMddHHmmss",
                     CultureInfo.InvariantCulture,
@@ -119,7 +148,7 @@ namespace SafeSave.Core.Services
                 return false;
             }
             SnapshotKind kind = SnapshotKind.AutoSave;
-            if (!numbered)
+            if (!numbered && !plain)
             {
                 string token = m.Groups["kind"].Value.ToLowerInvariant();
                 if (token == "manual") kind = SnapshotKind.ManualSave;
@@ -131,7 +160,8 @@ namespace SafeSave.Core.Services
                 FileName = fileName,
                 ProjectName = m.Groups["project"].Value,
                 Timestamp = ts,
-                Kind = kind
+                Kind = kind,
+                Sequence = sequence
             };
             return true;
         }
