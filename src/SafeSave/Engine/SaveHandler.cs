@@ -258,6 +258,22 @@ namespace SafeSave.Engine
                 _context.Tracker.SetSyncing(state, false);
             }
 
+            if (saveError != null && IsTransactionPhasesError(saveError))
+            {
+                // v1.0.15: "Unable to close all open transaction phases!"
+                // means an edit session (sketch / in-place edit, or another
+                // add-in's transaction) is still open although the gate's
+                // IsModifiable/edit-mode checks missed it (in-place edit is
+                // undetectable on Revit < 2025.3). Temporary, not a failure:
+                // postpone and retry automatically until the user finishes
+                // the edit; the save then happens on its own. Previously
+                // this showed "Save failed" every interval and never saved.
+                _context.Logger.Info("SaveHandler",
+                    "Save of " + title + " postponed (open transaction phases): " + saveError.Message);
+                HandlePostpone(state, GateResult.Postponed(PostponeReason.TransactionActive), settings);
+                return;
+            }
+
             if (saveError != null)
             {
                 _context.Tracker.MarkSaveFailed(state, saveError.Message);
@@ -339,6 +355,16 @@ namespace SafeSave.Engine
                 _context.AddActivity(ActivityKind.Waiting, string.Format(Strings.Activity_Waiting, title, reason));
                 _context.Logger.Info("SaveHandler", "Postponed save of " + title + ": " + reason);
             }
+        }
+
+        /// <summary>Revit's "Unable to close all open transaction phases!"
+        /// InvalidOperationException from Save() while an edit session is
+        /// open. Treated as a temporary postpone (v1.0.15).</summary>
+        private static bool IsTransactionPhasesError(Exception ex)
+        {
+            return ex is InvalidOperationException &&
+                   ex.Message != null &&
+                   ex.Message.IndexOf("transaction phases", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void DoSave(Document doc, DocumentState state)

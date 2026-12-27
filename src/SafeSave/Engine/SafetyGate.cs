@@ -95,11 +95,18 @@ namespace SafeSave.Engine
             return GateResult.Allow();
         }
 
+#if !REVIT2026_API
+        // Runtime probe cache for the 2025.3-backported IsInEditMode (v1.0.15).
+        private static System.Reflection.MethodInfo s_isInEditModeMethod;
+        private static bool s_editModeProbed;
+#endif
+
         /// <summary>
         /// Edit-mode detection. Revit 2026+ (and 2025.3) expose
         /// Document.IsInEditMode() / GetActiveEditMode(); Revit 2023-2025.0 do not,
-        /// so there we fall back to the sketch-view check. Sketch and group editing
-        /// must be re-tested carefully on the 2023 build (spec Technical design).
+        /// so there we probe for it at runtime, then fall back to the sketch-view
+        /// check. Sketch and group editing must be re-tested carefully on the
+        /// 2023 build (spec Technical design).
         /// </summary>
         private static bool IsInEditMode(Document doc)
         {
@@ -113,6 +120,41 @@ namespace SafeSave.Engine
                 return false;
             }
 #else
+            // Revit 2025.3 backported IsInEditMode() (2026 API) but this build
+            // compiles against the 2025.0 reference assemblies, so probe for
+            // the method at runtime (v1.0.15). Without it, in-place edit
+            // sessions are undetectable here: the active view stays the
+            // hosting view and IsModifiable stays false, so the save attempt
+            // reaches Document.Save() and throws "Unable to close all open
+            // transaction phases!".
+            if (!s_editModeProbed)
+            {
+                s_editModeProbed = true;
+                try
+                {
+                    s_isInEditModeMethod = typeof(Document).GetMethod(
+                        "IsInEditMode",
+                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                }
+                catch
+                {
+                    s_isInEditModeMethod = null;
+                }
+            }
+            if (s_isInEditModeMethod != null)
+            {
+                try
+                {
+                    object result = s_isInEditModeMethod.Invoke(doc, null);
+                    if (result is bool && (bool)result)
+                    {
+                        return true;
+                    }
+                }
+                catch
+                {
+                }
+            }
             try
             {
                 // Editing a sketch-based element surfaces a ViewSketch as the active view.

@@ -109,7 +109,7 @@
   <data name="Reason_CentralDirect" xml:space="preserve"><value>the central model was opened directly</value></data>
   <data name="Reason_DiskFull" xml:space="preserve"><value>disk space is below the set limit</value></data>
   <data name="Reason_EditMode" xml:space="preserve"><value>an edit mode is active</value></data>
-  <data name="Reason_Transaction" xml:space="preserve"><value>a transaction is in progress</value></data>
+  <data name="Reason_Transaction" xml:space="preserve"><value>a transaction or edit is still open - finish it (Esc) and saving continues automatically</value></data>
   <data name="Reason_CommandActive" xml:space="preserve"><value>a command or dialog is active</value></data>
   <data name="Reason_BusyOther" xml:space="preserve"><value>Revit is saving, printing or exporting</value></data>
   <data name="Reason_AlreadySaving" xml:space="preserve"><value>a save is already in progress</value></data>
