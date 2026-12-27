@@ -46,7 +46,7 @@ jobs:
 
       - name: Build for Revit ${{ matrix.year }} (stub API from NuGet)
         shell: pwsh
-        run: dotnet build ${{ matrix.project }} -c Release "-p:UseStubRevitApi=true" --nologo -v minimal
+        run: dotnet build ${{ matrix.project }} -c Release "-p:UseStubRevitApi=true" "-p:CustomAfterMicrosoftCommonTargets=${{ github.workspace }}\tools\ci-diag.targets" --nologo -v minimal
 
       - name: Stage payload
         shell: pwsh
