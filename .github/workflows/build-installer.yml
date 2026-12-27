@@ -1,10 +1,10 @@
 name: Build SafeSave installer EXE
 
-# Builds the plugin for Revit 2023/2024, 2025, 2026 and 2027 on a Windows
-# runner (no Revit install needed: reference-only Revit API NuGet packages),
-# compiles the Inno Setup installer, and uploads SafeSave-Setup-1.0.0.exe
-# as a downloadable workflow artifact. Push a v* tag to also attach the
-# EXE to a GitHub Release.
+# Builds the plugin for Revit 2023/2024, 2025, 2026 and 2027 on Windows
+# runners (no Revit install needed: reference-only Revit API NuGet packages),
+# then compiles the Inno Setup installer and uploads
+# SafeSave-Setup-1.0.0.exe as a downloadable artifact. Push a v* tag to also
+# attach the EXE to a GitHub Release.
 
 on:
   workflow_dispatch:
@@ -21,11 +21,19 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { year: "2023", project: "src\\SafeSave\\SafeSave.R2023.csproj" }
+          - { year: "2025", project: "src\\SafeSave\\SafeSave.R2025.csproj" }
+          - { year: "2026", project: "src\\SafeSave\\SafeSave.R2026.csproj" }
+          - { year: "2027", project: "src\\SafeSave\\SafeSave.R2027.csproj" }
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET SDKs (8 for tests/2025/2026, 10 for 2027)
+      - name: Setup .NET SDKs (8 for 2025/2026, 10 for 2027)
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
@@ -36,45 +44,48 @@ jobs:
         shell: pwsh
         run: dotnet test tests/SafeSave.Core.Tests/SafeSave.Core.Tests.csproj -c Release --nologo
 
-      - name: Build all Revit versions (stub API from NuGet)
+      - name: Build for Revit ${{ matrix.year }} (stub API from NuGet)
+        shell: pwsh
+        run: dotnet build ${{ matrix.project }} -c Release "-p:UseStubRevitApi=true" --nologo -v minimal
+
+      - name: Stage payload
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Stop"
-          $builds = @(
-            @{ Year = "2023"; Project = "src\SafeSave\SafeSave.R2023.csproj" },
-            @{ Year = "2025"; Project = "src\SafeSave\SafeSave.R2025.csproj" },
-            @{ Year = "2026"; Project = "src\SafeSave\SafeSave.R2026.csproj" },
-            @{ Year = "2027"; Project = "src\SafeSave\SafeSave.R2027.csproj" }
-          )
-          $failures = @()
-          foreach ($b in $builds) {
-            Write-Output "::: Building Revit $($b.Year) ..."
-            $log = "build-$($b.Year).log"
-            dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object -FilePath $log
-            $code = $LASTEXITCODE
-            Write-Output "::error::RESULT year=$($b.Year) exit=$code"
-            if ($code -ne 0) {
-              $failures += $b.Year
-              Get-Content $log | Select-String -Pattern "error [A-Z]{2,3}[0-9]+" | Select-Object -First 6 | ForEach-Object { Write-Output "::error::[$($b.Year)] $($_.Line.Trim())" }
-              $tmp = Get-ChildItem -Recurse -Filter "*_wpftmp.csproj" -Path src -ErrorAction SilentlyContinue | Select-Object -First 1
-              if ($tmp) {
-                Write-Output "::error::WPFTMP-FOUND $($tmp.FullName)"
-                Get-Content $tmp.FullName | Select-String -Pattern "Compile Include|AssemblyName|IntermediateOutputPath|OutputPath" | Select-Object -First 14 | ForEach-Object { Write-Output "::error::WPT $($_.Line.Trim())" }
-              } else { Write-Output "::error::WPFTMP-NOTFOUND" }
-              dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=false" --nologo -v minimal 2>&1 | Tee-Object -FilePath "build-$($b.Year)-classic.log"
-              Write-Output "::error::RESULT-CLASSIC year=$($b.Year) exit=$LASTEXITCODE"
-              continue
-            }
-            $projDir = Split-Path $b.Project
-            $projName = [IO.Path]::GetFileNameWithoutExtension($b.Project)
-            $outDir = Join-Path $projDir "bin\$projName\Release"
-            $stageDir = Join-Path "installer\stage" $b.Year
-            New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-            Copy-Item (Join-Path $outDir "SafeSave.dll") $stageDir -Force
-            Copy-Item (Join-Path $outDir "SafeSave.Core.dll") $stageDir -Force
-          }
-          if ($failures.Count -gt 0) { throw "Build failed: Revit $($failures -join ', ')" }
-          }
+          $projName = [IO.Path]::GetFileNameWithoutExtension("${{ matrix.project }}")
+          $outDir = Join-Path "src\SafeSave" "bin\\$projName\Release"
+          $stageDir = Join-Path "installer\stage" "${{ matrix.year }}"
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          Copy-Item (Join-Path $outDir "SafeSave.dll") $stageDir -Force
+          Copy-Item (Join-Path $outDir "SafeSave.Core.dll") $stageDir -Force
+
+      - name: Upload payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.year }}
+          path: installer\stage\${{ matrix.year }}\*
+          if-no-files-found: error
+
+  installer:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download payloads
+        uses: actions/download-artifact@v4
+        with:
+          path: installer\stage
+
+      - name: Zip DLLs per version (manual install option)
+        shell: pwsh
+        run: Compress-Archive -Path installer\stage\* -DestinationPath SafeSave-DLLs.zip -Force
+
+      - name: Upload DLLs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SafeSave-DLLs
+          path: SafeSave-DLLs.zip
 
       - name: Install Inno Setup
         shell: pwsh
@@ -96,16 +107,6 @@ jobs:
           name: SafeSave-Setup-EXE
           path: installer\Output\*.exe
           if-no-files-found: error
-
-      - name: Zip DLLs per version (manual install option)
-        shell: pwsh
-        run: Compress-Archive -Path installer\stage\* -DestinationPath SafeSave-DLLs.zip -Force
-
-      - name: Upload DLLs artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SafeSave-DLLs
-          path: SafeSave-DLLs.zip
 
       - name: Attach EXE to GitHub Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
