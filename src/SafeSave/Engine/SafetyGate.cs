@@ -76,13 +76,18 @@ namespace SafeSave.Engine
                 return GateResult.Postponed(PostponeReason.EditModeActive);
             }
 
-            // IsModifiable is false while a transaction / edit scope / modal
-            // operation owns the document, so saving then would fail or corrupt
-            // the user's current command. Wait for it to finish.
-            bool modifiable = true;
+            // v1.0.8 CORE FIX (inverted check): Document.IsModifiable is TRUE
+            // only while a transaction is open - a model can only be modified
+            // inside a transaction, and at idle (no transaction) IsModifiable
+            // is FALSE. Idle/false is exactly when Save() is allowed;
+            // Save() actually throws if a transaction is open. So a TRUE here
+            // means someone else's transaction is open: wait for it to close.
+            // (v1.0.0-1.0.7 had this backwards and postponed forever, so the
+            // timer could never save.)
+            bool modifiable = false;
             try { modifiable = doc.IsModifiable; }
-            catch { modifiable = true; }
-            if (!modifiable)
+            catch { modifiable = false; }
+            if (modifiable)
             {
                 return GateResult.Postponed(PostponeReason.TransactionActive);
             }
