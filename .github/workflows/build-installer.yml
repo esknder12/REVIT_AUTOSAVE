@@ -46,7 +46,7 @@ jobs:
 
       - name: Build for Revit ${{ matrix.year }} (stub API from NuGet)
         shell: pwsh
-        run: dotnet build ${{ matrix.project }} -c Release "-p:UseStubRevitApi=true" "-p:CustomAfterMicrosoftCommonTargets=${{ github.workspace }}\tools\ci-diag.targets" --nologo -v minimal
+        run: dotnet build ${{ matrix.project }} -c Release "-p:UseStubRevitApi=true" --nologo -v minimal
 
       - name: Stage payload
         shell: pwsh
@@ -113,3 +113,47 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: installer\Output\*.exe
+
+  diag:
+    # TEMPORARY diagnostic job: builds R2025 with detailed verbosity in both
+    # markup modes and commits excerpts to the branch for inspection.
+    if: github.event_name == 'push'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDKs
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Detailed builds (classic + temp-project markup modes)
+        shell: pwsh
+        run: |
+          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v detailed 2>&1 | Tee-Object diag-classic.log
+          Write-Output "classic done"
+          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=true" --nologo -v detailed 2>&1 | Tee-Object diag-temp.log
+          Write-Output "temp done"
+          $out = @()
+          foreach ($f in @("diag-classic.log", "diag-temp.log")) {
+            $out += "===== $f ====="
+            $out += (Get-Content $f | Select-String -Pattern "wpftmp|MarkupCompilePass1|GenerateTemporaryTargetAssembly|error MC|error CS[0-9]+|Cannot find|LocalAssembly|Task ""MarkupCompile" | Select-Object -First 220 | ForEach-Object { $_.Line.Trim() })
+          }
+          $tmp = Get-ChildItem -Recurse -Filter "*_wpftmp.csproj" -Path src -ErrorAction SilentlyContinue | Select-Object -First 1
+          $out += "===== WPTMP FILE: $($tmp.FullName) ====="
+          if ($tmp) { $out += (Get-Content $tmp.FullName | Select-String -Pattern "Compile Include|AssemblyName|OutputPath|IntermediateOutputPath|TargetFramework" | ForEach-Object { $_.Line.Trim() }) }
+          $out | Set-Content diag-excerpt.txt -Encoding utf8
+          Write-Output "excerpt written"
+
+      - name: Commit excerpt
+        shell: pwsh
+        run: |
+          git config user.email "ci-diag@users.noreply.github.com"
+          git config user.name "ci-diag"
+          git add diag-excerpt.txt
+          git commit -m "ci-diag excerpt (temporary)"
+          git push origin HEAD:${{ github.ref_name }}
+        if: always()
