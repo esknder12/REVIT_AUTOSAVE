@@ -158,6 +158,9 @@ namespace SafeSave.Engine
             {
                 if (_byDocument.TryGetValue(doc, out state))
                 {
+                    // Keep the freshest Document wrapper (registration routes
+                    // differ: events, ribbon commands, application documents).
+                    state.Document = doc;
                     state.Settings = settings;
                     state.Kind = kind;
                     state.CentralPath = centralPath;

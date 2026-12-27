@@ -113,11 +113,17 @@ namespace SafeSave.Engine
             DocumentState state = _context.Tracker.FindByKey(request.DocumentKey);
             if (state == null)
             {
+                _context.Logger.Warn("SaveHandler",
+                    "Request " + request.Kind + " dropped: no tracked document for key " +
+                    request.DocumentKey + ".");
                 return;
             }
             Document doc = ResolveDocument(uiApp, state);
             if (doc == null)
             {
+                _context.Logger.Warn("SaveHandler",
+                    "Request " + request.Kind + " dropped: document '" +
+                    ServiceContext.DisplayTitle(state) + "' not found among open documents.");
                 _context.Tracker.ClearPending(state);
                 return;
             }
@@ -158,6 +164,8 @@ namespace SafeSave.Engine
             {
                 if (!IsModified(doc, state))
                 {
+                    _context.Logger.Info("SaveHandler",
+                        "Nothing to save for " + title + " (document not modified).");
                     _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_NoChanges, title));
                     _context.Tracker.ClearPending(state);
                     return;
@@ -625,13 +633,40 @@ namespace SafeSave.Engine
 
         private Document ResolveDocument(UIApplication uiApp, DocumentState state)
         {
+            if (state == null || state.Document == null) return null;
             try
             {
+                // v1.0.4 CORE FIX: Revit returns DIFFERENT managed Document
+                // instances for the same open project depending on where you
+                // got them (events vs Application.Documents), so
+                // ReferenceEquals almost always fails and every save request
+                // (manual AND timer-automatic) was silently dropped. Document
+                // overrides Equals/GetHashCode: "Two document instances are
+                // considered equal if they represent the same document
+                // currently opened in the Revit session."
                 foreach (Document open in uiApp.Application.Documents)
                 {
-                    if (object.ReferenceEquals(open, state.Document))
+                    bool same = false;
+                    try { same = open.Equals(state.Document); }
+                    catch { }
+                    if (same)
                     {
                         return open;
+                    }
+                }
+
+                // Fallback: same file path (covers any remaining wrapper oddity
+                // for saved projects; a path cannot be open twice in Revit).
+                if (!string.IsNullOrWhiteSpace(state.PathName))
+                {
+                    foreach (Document open in uiApp.Application.Documents)
+                    {
+                        string openPath = SafePath(open);
+                        if (!string.IsNullOrWhiteSpace(openPath) &&
+                            string.Equals(openPath, state.PathName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return open;
+                        }
                     }
                 }
             }
