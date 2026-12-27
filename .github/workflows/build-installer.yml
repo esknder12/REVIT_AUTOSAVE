@@ -48,19 +48,21 @@ jobs:
           )
           $failures = @()
           foreach ($b in $builds) {
-            Write-Host "Building Revit $($b.Year) ..."
+            Write-Output "::: Building Revit $($b.Year) ..."
             $log = "build-$($b.Year).log"
             dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object -FilePath $log
             $code = $LASTEXITCODE
-            Write-Host "::error::RESULT year=$($b.Year) exit=$code"
+            Write-Output "::error::RESULT year=$($b.Year) exit=$code"
             if ($code -ne 0) {
               $failures += $b.Year
-              Get-Content $log | Select-String -Pattern "error [A-Z]{2,3}[0-9]+" | Select-Object -First 8 | ForEach-Object {
-                Write-Host "::error::[$($b.Year)] $($_.Line.Trim())"
-              }
-              # Diagnostic retry: classic markup pass (no temp project)
+              Get-Content $log | Select-String -Pattern "error [A-Z]{2,3}[0-9]+" | Select-Object -First 6 | ForEach-Object { Write-Output "::error::[$($b.Year)] $($_.Line.Trim())" }
+              $tmp = Get-ChildItem -Recurse -Filter "*_wpftmp.csproj" -Path src -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($tmp) {
+                Write-Output "::error::WPFTMP-FOUND $($tmp.FullName)"
+                Get-Content $tmp.FullName | Select-String -Pattern "Compile Include|AssemblyName|IntermediateOutputPath|OutputPath" | Select-Object -First 14 | ForEach-Object { Write-Output "::error::WPT $($_.Line.Trim())" }
+              } else { Write-Output "::error::WPFTMP-NOTFOUND" }
               dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=false" --nologo -v minimal 2>&1 | Tee-Object -FilePath "build-$($b.Year)-classic.log"
-              Write-Host "::error::RESULT-CLASSIC year=$($b.Year) exit=$LASTEXITCODE"
+              Write-Output "::error::RESULT-CLASSIC year=$($b.Year) exit=$LASTEXITCODE"
               continue
             }
             $projDir = Split-Path $b.Project
