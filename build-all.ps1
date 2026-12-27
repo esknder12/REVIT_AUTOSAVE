@@ -45,10 +45,10 @@ if ($RunTests) {
 
 # One row per payload. The net48 (2023) payload also serves Revit 2024.
 $builds = @(
-    @{ Year = "2023"; Project = "src\SafeSave.R2023\SafeSave.R2023.csproj"; ApiDir = $Revit2023ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2023" },
-    @{ Year = "2025"; Project = "src\SafeSave.R2025\SafeSave.R2025.csproj"; ApiDir = $Revit2025ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2025" },
-    @{ Year = "2026"; Project = "src\SafeSave.R2026\SafeSave.R2026.csproj"; ApiDir = $Revit2026ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2026" },
-    @{ Year = "2027"; Project = "src\SafeSave.R2027\SafeSave.R2027.csproj"; ApiDir = $Revit2027ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2027" }
+    @{ Year = "2023"; Project = "src\SafeSave\SafeSave.R2023.csproj"; ApiDir = $Revit2023ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2023" },
+    @{ Year = "2025"; Project = "src\SafeSave\SafeSave.R2025.csproj"; ApiDir = $Revit2025ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2025" },
+    @{ Year = "2026"; Project = "src\SafeSave\SafeSave.R2026.csproj"; ApiDir = $Revit2026ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2026" },
+    @{ Year = "2027"; Project = "src\SafeSave\SafeSave.R2027.csproj"; ApiDir = $Revit2027ApiDir; DefaultApiDir = "C:\Program Files\Autodesk\Revit 2027" }
 )
 
 $stageRoot = Join-Path $root "installer\stage"
@@ -68,7 +68,8 @@ foreach ($b in $builds) {
     if ($LASTEXITCODE -ne 0) { throw "Build failed for Revit $($b.Year)." }
 
     $projectDir = Split-Path $projectPath
-    $outDir = Join-Path $projectDir "bin\$Configuration"
+    $projName = [IO.Path]::GetFileNameWithoutExtension($b.Project)
+    $outDir = Join-Path $projectDir "bin\$projName\$Configuration"
     $dll = Join-Path $outDir "SafeSave.dll"
     $coreDll = Join-Path $outDir "SafeSave.Core.dll"
     if (-not (Test-Path $dll)) { throw "Expected output not found: $dll" }

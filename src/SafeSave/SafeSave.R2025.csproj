@@ -1,22 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Revit 2026 (.NET 8). Has Document.IsInEditMode() / GetActiveEditMode(),
-       so REVIT2026_API is defined and SafetyGate uses them. -->
+  <!-- Revit 2025 (.NET 8). Built against the 2025.0 API, so Document.IsInEditMode()
+       (added in 2025.3 / 2026) is NOT used here; SafetyGate falls back to
+       sketch-view + IsModifiable heuristics (REVIT2026_API is not defined). -->
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>Library</OutputType>
     <AssemblyName>SafeSave</AssemblyName>
     <RootNamespace>SafeSave</RootNamespace>
     <UseWPF>true</UseWPF>
-    <!-- Linked sources live outside this project cone; the temp-project markup
-         compilation loses them (MC3050). Classic in-place pass works. -->
-    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Four projects share this folder; keep obj/bin isolated per project. -->
+    <BaseIntermediateOutputPath>obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\$(MSBuildProjectName)\</BaseOutputPath>
     <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <DefineConstants>$(DefineConstants);REVIT2026_API;REVIT2026</DefineConstants>
-    <RevitApiDir Condition="'$(RevitApiDir)'==''">C:\Program Files\Autodesk\Revit 2026</RevitApiDir>
-    <RevitApiStubVersion Condition="'$(RevitApiStubVersion)'==''">2026.*</RevitApiStubVersion>
+    <DefineConstants>$(DefineConstants);REVIT2025_API</DefineConstants>
+    <RevitApiDir Condition="'$(RevitApiDir)'==''">C:\Program Files\Autodesk\Revit 2025</RevitApiDir>
+    <RevitApiStubVersion Condition="'$(RevitApiStubVersion)'==''">2025.*</RevitApiStubVersion>
     <UseStubRevitApi Condition="'$(UseStubRevitApi)'==''">false</UseStubRevitApi>
   </PropertyGroup>
 
@@ -38,15 +40,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="..\SafeSave\**\*.cs" />
-    <Page Include="..\SafeSave\UI\**\*.xaml">
-      <Link>UI\%(RecursiveDir)%(Filename)%(Extension)</Link>
-    </Page>
-    <Resource Include="..\SafeSave\Resources\Icons\*.png">
-      <Link>Resources\Icons\%(Filename)%(Extension)</Link>
-    </Resource>
-    <EmbeddedResource Include="..\SafeSave\Resources\Strings.resx">
-      <Link>Resources\Strings.resx</Link>
-    </EmbeddedResource>
+    <Compile Include="**\*.cs" Exclude="bin\**\*.cs;obj\**\*.cs" />
+    <Page Include="**\*.xaml" Exclude="bin\**\*.xaml;obj\**\*.xaml" />
+    <Resource Include="Resources\Icons\*.png" />
+    <EmbeddedResource Include="Resources\Strings.resx" />
   </ItemGroup>
 </Project>

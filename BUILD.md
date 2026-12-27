@@ -4,10 +4,10 @@ SafeSave is one C# codebase with a build target per Revit runtime:
 
 | Revit | Project | Target framework | Revit API folder (default) |
 |---|---|---|---|
-| 2023, 2024 | `src/SafeSave.R2023` | .NET Framework 4.8 | `C:\Program Files\Autodesk\Revit 2023` |
-| 2025 | `src/SafeSave.R2025` | .NET 8 (`net8.0-windows`) | `C:\Program Files\Autodesk\Revit 2025` |
-| 2026 | `src/SafeSave.R2026` | .NET 8 (`net8.0-windows`) | `C:\Program Files\Autodesk\Revit 2026` |
-| 2027 | `src/SafeSave.R2027` | .NET 10 (`net10.0-windows`) | `C:\Program Files\Autodesk\Revit 2027` |
+| 2023, 2024 | `src/SafeSave/SafeSave.R2023.csproj` | .NET Framework 4.8 | `C:\Program Files\Autodesk\Revit 2023` |
+| 2025 | `src/SafeSave/SafeSave.R2025.csproj` | .NET 8 (`net8.0-windows`) | `C:\Program Files\Autodesk\Revit 2025` |
+| 2026 | `src/SafeSave/SafeSave.R2026.csproj` | .NET 8 (`net8.0-windows`) | `C:\Program Files\Autodesk\Revit 2026` |
+| 2027 | `src/SafeSave/SafeSave.R2027.csproj` | .NET 10 (`net10.0-windows`) | `C:\Program Files\Autodesk\Revit 2027` |
 
 All four projects set `AssemblyName=SafeSave`, compile the shared sources from
 `src/SafeSave` (linked XAML, icons and `Strings.resx`), and reference
@@ -38,7 +38,7 @@ Pass `-Revit2025ApiDir "D:\Path"` etc. when Revit is installed elsewhere, and
 Or build one target by hand:
 
 ```powershell
-dotnet build src\SafeSave.R2026\SafeSave.R2026.csproj -c Release `
+dotnet build src\SafeSave\SafeSave.R2026.csproj -c Release `
   -p:RevitApiDir="C:\Program Files\Autodesk\Revit 2026"
 dotnet test tests\SafeSave.Core.Tests\SafeSave.Core.Tests.csproj
 ```
@@ -69,7 +69,7 @@ the `Nice3point.Revit.Api.*` NuGet packages (enabled per project with
 compiles `SafeSave-Setup-1.0.0.exe` with Inno Setup, and uploads it as the
 **SafeSave-Setup-EXE** workflow artifact (push a `v*` tag to also attach it to
 a GitHub Release). The same stub mode works locally:
-`dotnet build src\SafeSave.R2025\SafeSave.R2025.csproj -p:UseStubRevitApi=true`.
+`dotnet build src\SafeSave\SafeSave.R2025.csproj -p:UseStubRevitApi=true`.
 
 ## Manual (per-user) deployment for development
 

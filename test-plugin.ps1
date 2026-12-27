@@ -45,11 +45,11 @@ if ($revitProc) {
 }
 
 $map = @{
-    "2023" = @{ Project = "src\SafeSave.R2023\SafeSave.R2023.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2023" }
-    "2024" = @{ Project = "src\SafeSave.R2023\SafeSave.R2023.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2024" }
-    "2025" = @{ Project = "src\SafeSave.R2025\SafeSave.R2025.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2025" }
-    "2026" = @{ Project = "src\SafeSave.R2026\SafeSave.R2026.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2026" }
-    "2027" = @{ Project = "src\SafeSave.R2027\SafeSave.R2027.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2027" }
+    "2023" = @{ Project = "src\SafeSave\SafeSave.R2023.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2023" }
+    "2024" = @{ Project = "src\SafeSave\SafeSave.R2023.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2024" }
+    "2025" = @{ Project = "src\SafeSave\SafeSave.R2025.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2025" }
+    "2026" = @{ Project = "src\SafeSave\SafeSave.R2026.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2026" }
+    "2027" = @{ Project = "src\SafeSave\SafeSave.R2027.csproj"; ApiDir = "C:\Program Files\Autodesk\Revit 2027" }
 }
 $cfg = $map[$RevitVersion]
 $apiDll = Join-Path $cfg.ApiDir "RevitAPI.dll"
@@ -75,7 +75,8 @@ $projectPath = Join-Path $root $cfg.Project
 if ($LASTEXITCODE -ne 0) { throw "Build failed for Revit $RevitVersion. See the error above." }
 
 $projectDir = Split-Path $projectPath
-$outDir = Join-Path $projectDir "bin\Release"
+$projName = [IO.Path]::GetFileNameWithoutExtension($cfg.Project)
+$outDir = Join-Path $projectDir "bin\$projName\Release"
 $dll = Join-Path $outDir "SafeSave.dll"
 $coreDll = Join-Path $outDir "SafeSave.Core.dll"
 if (-not (Test-Path $dll)) { throw "Build output not found: $dll" }

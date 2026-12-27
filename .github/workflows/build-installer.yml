@@ -41,17 +41,18 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $builds = @(
-            @{ Year = "2023"; Project = "src\SafeSave.R2023\SafeSave.R2023.csproj" },
-            @{ Year = "2025"; Project = "src\SafeSave.R2025\SafeSave.R2025.csproj" },
-            @{ Year = "2026"; Project = "src\SafeSave.R2026\SafeSave.R2026.csproj" },
-            @{ Year = "2027"; Project = "src\SafeSave.R2027\SafeSave.R2027.csproj" }
+            @{ Year = "2023"; Project = "src\SafeSave\SafeSave.R2023.csproj" },
+            @{ Year = "2025"; Project = "src\SafeSave\SafeSave.R2025.csproj" },
+            @{ Year = "2026"; Project = "src\SafeSave\SafeSave.R2026.csproj" },
+            @{ Year = "2027"; Project = "src\SafeSave\SafeSave.R2027.csproj" }
           )
           foreach ($b in $builds) {
             Write-Host "Building Revit $($b.Year) ..."
             dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" --nologo -v minimal
             if ($LASTEXITCODE -ne 0) { throw "Build failed: Revit $($b.Year)" }
             $projDir = Split-Path $b.Project
-            $outDir = Join-Path $projDir "bin\Release"
+            $projName = [IO.Path]::GetFileNameWithoutExtension($b.Project)
+            $outDir = Join-Path $projDir "bin\$projName\Release"
             $stageDir = Join-Path "installer\stage" $b.Year
             New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
             Copy-Item (Join-Path $outDir "SafeSave.dll") $stageDir -Force

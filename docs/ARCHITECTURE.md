@@ -22,10 +22,12 @@ src/
     Licensing/LicenseGate.cs     THE single licensing hook (office release: always on)
     Resources/                   Strings.resx (+ generated designer), Icons 16/32
     UI/                          DesignSystem.xaml, all six screens, view models
-  SafeSave.R2023/                net48  (Revit 2023 + 2024)
-  SafeSave.R2025/                net8   (Revit 2025)
-  SafeSave.R2026/                net8   (Revit 2026, REVIT2026_API)
-  SafeSave.R2027/                net10  (Revit 2027)
+  SafeSave/SafeSave.R2023.csproj net48  (Revit 2023 + 2024)
+  SafeSave/SafeSave.R2025.csproj net8   (Revit 2025)
+  SafeSave/SafeSave.R2026.csproj net8   (Revit 2026, REVIT2026_API)
+  SafeSave/SafeSave.R2027.csproj net10  (Revit 2027)
+  (four projects co-located in src/SafeSave/, one per Revit API target;
+   per-project obj/bin subfolders keep their outputs separate)
 tests/SafeSave.Core.Tests/       xUnit tests for SafeSave.Core
 installer/                       Inno Setup script + company settings sample
 tools/                           icon generator, string designer generator
