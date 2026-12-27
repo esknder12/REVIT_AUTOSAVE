@@ -135,15 +135,15 @@ jobs:
         run: |
           $out = @()
           '{"sdk":{"version":"8.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
-          foreach ($proj in @("tools\minimal-wpf\Minimal.csproj", "src\SafeSave\SafeSave.R2023.csproj", "src\SafeSave\SafeSave.R2025.csproj", "src\SafeSave\SafeSave.R2026.csproj")) {
-            dotnet build $proj -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=false" --nologo -v minimal 2>&1 | Tee-Object diag-tmp.log
-            $out += "BUILD(lib=false) $proj EXIT=$LASTEXITCODE"
-            $out += (Get-Content diag-tmp.log | Select-String -Pattern "error [A-Z]+[0-9]+" | Select-Object -First 6 | ForEach-Object { $_.Line.Trim() })
+          foreach ($proj in @("src\SafeSave\SafeSave.R2023.csproj", "src\SafeSave\SafeSave.R2025.csproj", "src\SafeSave\SafeSave.R2026.csproj")) {
+            dotnet build $proj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-tmp.log
+            $out += "BUILD $proj EXIT=$LASTEXITCODE"
+            $out += (Get-Content diag-tmp.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim() })
           }
           '{"sdk":{"version":"10.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
-          dotnet build src\SafeSave\SafeSave.R2027.csproj -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=false" --nologo -v minimal 2>&1 | Tee-Object diag-tmp.log
-          $out += "BUILD(lib=false) R2027 EXIT=$LASTEXITCODE"
-          $out += (Get-Content diag-tmp.log | Select-String -Pattern "error [A-Z]+[0-9]+" | Select-Object -First 6 | ForEach-Object { $_.Line.Trim() })
+          dotnet build src\SafeSave\SafeSave.R2027.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-tmp.log
+          $out += "BUILD R2027 EXIT=$LASTEXITCODE"
+          $out += (Get-Content diag-tmp.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim() })
           $out | Set-Content diag-excerpt.txt -Encoding utf8
           Write-Output "excerpt written"
 
