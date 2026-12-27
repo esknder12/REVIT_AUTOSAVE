@@ -5,6 +5,7 @@ using System.Windows.Media.Imaging;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
+using Autodesk.Revit.UI.Events;
 using SafeSave.Commands;
 using SafeSave.Engine;
 using SafeSave.Resources;
@@ -97,11 +98,8 @@ namespace SafeSave
             controlled.DocumentChanged += OnDocumentChanged;
             controlled.DocumentSaved += OnDocumentSaved;
             controlled.DocumentSynchronizedWithCentral += OnDocumentSynchronized;
-            controlled.DocumentPrintingStarted += OnPrintingStarted;
-            controlled.DocumentPrintingCancelled += OnPrintingCancelled;
-            controlled.DocumentPrintingCompleted += OnPrintingCompleted;
-            controlled.DocumentExporting += OnExportingStarted;
-            controlled.DocumentExported += OnExported;
+            controlled.DocumentPrinting += OnPrintingStarted;
+            controlled.DocumentPrinted += OnPrintingCompleted;
 
             application.ViewActivated += OnViewActivated;
         }
@@ -118,11 +116,8 @@ namespace SafeSave
                 controlled.DocumentChanged -= OnDocumentChanged;
                 controlled.DocumentSaved -= OnDocumentSaved;
                 controlled.DocumentSynchronizedWithCentral -= OnDocumentSynchronized;
-                controlled.DocumentPrintingStarted -= OnPrintingStarted;
-                controlled.DocumentPrintingCancelled -= OnPrintingCancelled;
-                controlled.DocumentPrintingCompleted -= OnPrintingCompleted;
-                controlled.DocumentExporting -= OnExportingStarted;
-                controlled.DocumentExported -= OnExported;
+                controlled.DocumentPrinting -= OnPrintingStarted;
+                controlled.DocumentPrinted -= OnPrintingCompleted;
 
                 application.ViewActivated -= OnViewActivated;
             }
@@ -201,27 +196,12 @@ namespace SafeSave
             });
         }
 
-        private void OnPrintingStarted(object sender, DocumentPrintingStartedEventArgs e)
+        private void OnPrintingStarted(object sender, DocumentPrintingEventArgs e)
         {
             Safe(delegate { Context.Tracker.SetBusyOtherOperation(true); });
         }
 
-        private void OnExportingStarted(object sender, DocumentExportingEventArgs e)
-        {
-            Safe(delegate { Context.Tracker.SetBusyOtherOperation(true); });
-        }
-
-        private void OnPrintingCancelled(object sender, DocumentPrintingCancelledEventArgs e)
-        {
-            Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
-        }
-
-        private void OnPrintingCompleted(object sender, DocumentPrintingCompletedEventArgs e)
-        {
-            Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
-        }
-
-        private void OnExported(object sender, DocumentExportedEventArgs e)
+        private void OnPrintingCompleted(object sender, DocumentPrintedEventArgs e)
         {
             Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
         }
