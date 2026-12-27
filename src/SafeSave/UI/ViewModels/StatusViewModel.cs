@@ -110,14 +110,14 @@ namespace SafeSave.UI.ViewModels
             _context.Scheduler.Ticked -= OnContextChanged;
         }
 
-        private void OnSaveNow()
+        private void OnSaveNow(object parameter)
         {
             DocumentState state = _context.GetActiveState();
             if (state == null) return;
             _context.RequestSave(state.Key, SaveRequestKind.ManualSave, true);
         }
 
-        private void OnSyncNow()
+        private void OnSyncNow(object parameter)
         {
             DocumentState state = _context.GetActiveState();
             if (state == null) return;

@@ -379,14 +379,8 @@ namespace SafeSave.Engine
         public void OpenDocumentCopy(string path)
         {
             if (UiApp == null || string.IsNullOrWhiteSpace(path)) return;
-            Autodesk.Revit.DB.ModelPath modelPath =
-                ModelPathUtils.ConvertUserVisiblePathToModelPath(path);
-            Document doc = UiApp.Application.OpenDocumentFile(modelPath);
-            if (doc != null)
-            {
-                try { UiApp.OpenAndActivateDocument(doc); }
-                catch { }
-            }
+            try { UiApp.OpenAndActivateDocument(path); }
+            catch { }
         }
 
         public List<string> GetCentralPathsOfOpenDocuments()

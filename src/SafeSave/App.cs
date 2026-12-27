@@ -95,7 +95,6 @@ namespace SafeSave
             controlled.DocumentOpened += OnDocumentOpened;
             controlled.DocumentCreated += OnDocumentCreated;
             controlled.DocumentClosing += OnDocumentClosing;
-            controlled.DocumentClosed += OnDocumentClosed;
             controlled.DocumentChanged += OnDocumentChanged;
             controlled.DocumentSaved += OnDocumentSaved;
             controlled.DocumentSynchronizedWithCentral += OnDocumentSynchronized;
@@ -113,7 +112,6 @@ namespace SafeSave
                 controlled.DocumentOpened -= OnDocumentOpened;
                 controlled.DocumentCreated -= OnDocumentCreated;
                 controlled.DocumentClosing -= OnDocumentClosing;
-                controlled.DocumentClosed -= OnDocumentClosed;
                 controlled.DocumentChanged -= OnDocumentChanged;
                 controlled.DocumentSaved -= OnDocumentSaved;
                 controlled.DocumentSynchronizedWithCentral -= OnDocumentSynchronized;
@@ -151,11 +149,6 @@ namespace SafeSave
             Safe(delegate { Context.UnregisterDocument(e.Document); });
         }
 
-        private void OnDocumentClosed(object sender, DocumentClosedEventArgs e)
-        {
-            Safe(delegate { Context.UnregisterDocument(e.Document); });
-        }
-
         private void OnDocumentChanged(object sender, DocumentChangedEventArgs e)
         {
             Safe(delegate
@@ -166,7 +159,17 @@ namespace SafeSave
                 {
                     return;
                 }
-                Context.OnDocumentChanged(e.Document);
+                Document doc = null;
+                UIApplication uiApp = sender as UIApplication;
+                if (uiApp == null) uiApp = Context.UiApp;
+                if (uiApp != null && uiApp.ActiveUIDocument != null)
+                {
+                    doc = uiApp.ActiveUIDocument.Document;
+                }
+                if (doc != null)
+                {
+                    Context.OnDocumentChanged(doc);
+                }
             });
         }
 
@@ -291,8 +294,7 @@ namespace SafeSave
             toggleData.ToolTip = Strings.Ribbon_ToggleTooltip;
 
             SplitButtonData splitData = new SplitButtonData(
-                "SafeSaveToggleSplit", Strings.Ribbon_Toggle, assemblyPath,
-                typeof(ToggleAutoSaveCommand).FullName);
+                "SafeSaveToggleSplit", assemblyPath);
             SplitButton split = panel.AddItem(splitData) as SplitButton;
             if (split != null)
             {

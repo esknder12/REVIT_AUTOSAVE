@@ -9,6 +9,7 @@ using SafeSave.Core.Services;
 using SafeSave.Resources;
 using SafeSave.UI;
 using SafeSave.UI.Views;
+using ActivityKind = SafeSave.Core.Models.ActivityKind;
 
 namespace SafeSave.Engine
 {

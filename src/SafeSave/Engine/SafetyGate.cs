@@ -111,7 +111,8 @@ namespace SafeSave.Engine
             try
             {
                 // Editing a sketch-based element surfaces a ViewSketch as the active view.
-                return doc.ActiveView is ViewSketch;
+                // (Type-name check: ViewSketch is not exposed in every API version.)
+                return doc.ActiveView != null && doc.ActiveView.GetType().Name == "ViewSketch";
             }
             catch
             {
