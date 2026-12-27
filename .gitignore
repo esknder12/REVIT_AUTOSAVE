@@ -9,3 +9,4 @@ TestResults/
 
 # Local SafeSave runtime data if ever generated beside the repo
 *.log
+dist/
