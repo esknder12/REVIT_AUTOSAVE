@@ -115,8 +115,8 @@ jobs:
           files: installer\Output\*.exe
 
   diag:
-    # TEMPORARY diagnostic job: builds R2025 with detailed verbosity in both
-    # markup modes and commits excerpts to the branch for inspection.
+    # TEMPORARY diagnostic job: control experiment (minimal WPF project) +
+    # R2025 task-parameter dump. Commits excerpts to the branch.
     if: github.event_name == 'push'
     runs-on: windows-latest
     steps:
@@ -130,21 +130,27 @@ jobs:
             8.0.x
             10.0.x
 
-      - name: Detailed builds (classic + temp-project markup modes)
+      - name: Diagnostics
         shell: pwsh
         run: |
-          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v detailed 2>&1 | Tee-Object diag-classic.log
-          Write-Output "classic done"
-          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=true" --nologo -v detailed 2>&1 | Tee-Object diag-temp.log
-          Write-Output "temp done"
           $out = @()
-          foreach ($f in @("diag-classic.log", "diag-temp.log")) {
-            $out += "===== $f ====="
-            $out += (Get-Content $f | Select-String -Pattern "wpftmp|MarkupCompilePass1|GenerateTemporaryTargetAssembly|error MC|error CS[0-9]+|Cannot find|LocalAssembly|Task ""MarkupCompile" | Select-Object -First 220 | ForEach-Object { $_.Line.Trim() })
-          }
-          $tmp = Get-ChildItem -Recurse -Filter "*_wpftmp.csproj" -Path src -ErrorAction SilentlyContinue | Select-Object -First 1
-          $out += "===== WPTMP FILE: $($tmp.FullName) ====="
-          if ($tmp) { $out += (Get-Content $tmp.FullName | Select-String -Pattern "Compile Include|AssemblyName|OutputPath|IntermediateOutputPath|TargetFramework" | ForEach-Object { $_.Line.Trim() }) }
+          $out += "===== SDKS ====="
+          $out += (dotnet --list-sdks)
+          $out += "===== MINIMAL BUILD ====="
+          dotnet build tools\minimal-wpf\Minimal.csproj -c Release --nologo -v minimal 2>&1 | Tee-Object diag-minimal.log
+          $out += "MINIMAL-EXIT=$LASTEXITCODE"
+          $out += (Get-Content diag-minimal.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
+          $out += "===== R2025 BUILD ====="
+          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" "-p:MSBuildTargetsVerbose=true" --nologo -v detailed 2>&1 | Tee-Object diag-r2025.log
+          $out += "R2025-EXIT=$LASTEXITCODE"
+          $out += "--- (in) messages ---"
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "\(in\)" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
+          $out += "--- Task Parameters near MarkupCompilePass1 ---"
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "Task Parameter" | Select-Object -First 45 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
+          $out += "--- temp assembly mentions ---"
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "GenerateTemporaryTargetAssembly|wpftmp|_CompileTemporaryAssembly" | Select-Object -First 25 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
+          $out += "--- errors ---"
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "error MC[0-9]+|error CS[0-9]+" | Select-Object -First 10 | ForEach-Object { $_.Line.Trim() })
           $out | Set-Content diag-excerpt.txt -Encoding utf8
           Write-Output "excerpt written"
 
