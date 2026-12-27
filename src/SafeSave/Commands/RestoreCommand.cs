@@ -25,12 +25,18 @@ namespace SafeSave.Commands
                 {
                     initialProject = SnapshotNaming.SanitizeProjectName(state.PathName);
                 }
-                RevitWindowHelper.ShowDialog(new RestoreWindow(App.Context, initialProject));
+                App.Context.Logger.Info("RestoreCommand",
+                    "Restore clicked; opening restore window.");
+                RevitWindowHelper.ShowDialog(
+                    new RestoreWindow(App.Context, initialProject), commandData.Application);
+                App.Context.Logger.Info("RestoreCommand", "Restore window closed.");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)
             {
                 message = ex.Message;
+                try { App.Context.Logger.Error("RestoreCommand", "Restore window failed.", ex); }
+                catch { }
                 return Result.Failed;
             }
         }

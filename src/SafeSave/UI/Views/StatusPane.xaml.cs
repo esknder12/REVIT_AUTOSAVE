@@ -21,13 +21,34 @@ namespace SafeSave.UI.Views
             InitializeComponent();
             _viewModel = new StatusViewModel(context);
             DataContext = _viewModel;
+            // Never let a window exception escape into the WPF dispatcher
+            // (v1.0.5): an unhandled exception there can take Revit down
+            // with a fatal error instead of just failing this window.
             _viewModel.OpenRestoreRequested += delegate
             {
-                RevitWindowHelper.ShowDialog(new RestoreWindow(_context, _viewModel.CurrentProjectFolderName));
+                try
+                {
+                    RevitWindowHelper.ShowDialog(
+                        new RestoreWindow(_context, _viewModel.CurrentProjectFolderName),
+                        _context.UiApp);
+                }
+                catch (Exception ex)
+                {
+                    try { _context.Logger.Error("StatusPane", "Restore window failed.", ex); }
+                    catch { }
+                }
             };
             _viewModel.OpenSettingsRequested += delegate
             {
-                RevitWindowHelper.ShowDialog(new SettingsWindow(_context));
+                try
+                {
+                    RevitWindowHelper.ShowDialog(new SettingsWindow(_context), _context.UiApp);
+                }
+                catch (Exception ex)
+                {
+                    try { _context.Logger.Error("StatusPane", "Settings window failed.", ex); }
+                    catch { }
+                }
             };
         }
 

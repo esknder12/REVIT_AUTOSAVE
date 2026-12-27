@@ -29,12 +29,18 @@ namespace SafeSave.Commands
                 {
                     initialFolder = App.Context.GetSettingsForActiveOrGlobal().ResolvedSnapshotFolder;
                 }
-                RevitWindowHelper.ShowDialog(new CleanupWindow(App.Context, initialFolder));
+                App.Context.Logger.Info("CleanBackupsCommand",
+                    "Clean backups clicked; opening cleanup window.");
+                RevitWindowHelper.ShowDialog(
+                    new CleanupWindow(App.Context, initialFolder), commandData.Application);
+                App.Context.Logger.Info("CleanBackupsCommand", "Cleanup window closed.");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)
             {
                 message = ex.Message;
+                try { App.Context.Logger.Error("CleanBackupsCommand", "Cleanup window failed.", ex); }
+                catch { }
                 return Result.Failed;
             }
         }

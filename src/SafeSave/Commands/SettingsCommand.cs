@@ -16,12 +16,20 @@ namespace SafeSave.Commands
             try
             {
                 App.Context.UiApp = commandData.Application;
-                RevitWindowHelper.ShowDialog(new SettingsWindow(App.Context));
+                App.Context.Logger.Info("SettingsCommand",
+                    "Settings clicked; opening Settings window.");
+                bool? result = RevitWindowHelper.ShowDialog(
+                    new SettingsWindow(App.Context), commandData.Application);
+                App.Context.Logger.Info("SettingsCommand",
+                    "Settings window closed (" +
+                    (result.HasValue ? result.Value.ToString() : "cancelled") + ").");
                 return Result.Succeeded;
             }
             catch (System.Exception ex)
             {
                 message = ex.Message;
+                try { App.Context.Logger.Error("SettingsCommand", "Settings failed.", ex); }
+                catch { }
                 return Result.Failed;
             }
         }

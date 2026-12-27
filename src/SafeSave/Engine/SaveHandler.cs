@@ -497,7 +497,7 @@ namespace SafeSave.Engine
             };
             try
             {
-                RevitWindowHelper.SetOwner(window);
+                RevitWindowHelper.SetOwner(window, _context.UiApp);
                 window.Show();
             }
             catch (Exception ex)
@@ -619,7 +619,7 @@ namespace SafeSave.Engine
                 string windowTitle = syncOnly ? Strings.Saving_SyncTitle : Strings.Saving_Title;
                 string body = string.Format(syncOnly ? Strings.Saving_SyncText : Strings.Saving_Text, title);
                 SavingWindow window = new SavingWindow(windowTitle, body);
-                RevitWindowHelper.SetOwner(window);
+                RevitWindowHelper.SetOwner(window, _context.UiApp);
                 window.ShowForSave();
                 _context.Logger.Info("SaveHandler", "Saving window shown for " + title + ".");
                 return window;
