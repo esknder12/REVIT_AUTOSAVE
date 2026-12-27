@@ -30,6 +30,7 @@ namespace SafeSave.Engine
         private readonly ServiceContext _context;
         private readonly object _queueLock = new object();
         private readonly Queue<SaveRequest> _queue = new Queue<SaveRequest>();
+        private int _executing;
 
         public SaveEventHandler(ServiceContext context)
         {
@@ -52,9 +53,32 @@ namespace SafeSave.Engine
 
         public void Execute(UIApplication uiApp)
         {
+            // v1.0.3 freeze fix: never run two Execute passes at once. A nested
+            // message pump (dialogs, dispatcher work) can make Revit re-enter
+            // this handler while the outer pass is still on the stack; nesting
+            // a second save inside the first can freeze/crash Revit. The outer
+            // pass drains the queue until empty, so returning here is safe:
+            // anything queued meanwhile is processed by the outer pass.
+            if (System.Threading.Interlocked.Exchange(ref _executing, 1) == 1)
+            {
+                try
+                {
+                    _context.Logger.Warn("SaveHandler",
+                        "Re-entrant ExternalEvent Execute ignored; outer pass will drain the queue.");
+                }
+                catch { }
+                return;
+            }
             try
             {
                 _context.UiApp = uiApp;
+                int queuedAtStart;
+                lock (_queueLock)
+                {
+                    queuedAtStart = _queue.Count;
+                }
+                _context.Logger.Info("SaveHandler",
+                    "ExternalEvent Execute: " + queuedAtStart + " request(s) queued.");
                 while (true)
                 {
                     SaveRequest request;
@@ -78,6 +102,10 @@ namespace SafeSave.Engine
                 try { _context.Logger.Error("SaveHandler", "Execute failed.", ex); }
                 catch { }
             }
+            finally
+            {
+                System.Threading.Interlocked.Exchange(ref _executing, 0);
+            }
         }
 
         private void Process(UIApplication uiApp, SaveRequest request)
@@ -100,6 +128,8 @@ namespace SafeSave.Engine
             _context.RefreshDocumentSettings(doc);
             state = _context.Tracker.FindByKey(request.DocumentKey) ?? state;
 
+            _context.Logger.Info("SaveHandler",
+                "Processing " + request.Kind + " for " + ServiceContext.DisplayTitle(state) + ".");
             switch (request.Kind)
             {
                 case SaveRequestKind.FirstRun:
@@ -147,6 +177,8 @@ namespace SafeSave.Engine
             }
 
             // Allowed: lock Revit with the Saving window and save at once.
+            _context.Logger.Info("SaveHandler",
+                "Gate allowed " + request.Kind + " for " + title + "; saving now.");
             bool syncFailed = false;
             string syncError = null;
             Exception saveError = null;
@@ -302,6 +334,8 @@ namespace SafeSave.Engine
 
         private void DoSave(Document doc, DocumentState state)
         {
+            string title = SafeTitle(doc);
+            _context.Logger.Info("SaveHandler", "Calling Document.Save() for " + title + ".");
             if (state.IsCloud)
             {
                 // Cloud models have their own save path (spec: cloud is P2, tested separately).
@@ -311,6 +345,7 @@ namespace SafeSave.Engine
             {
                 doc.Save();
             }
+            _context.Logger.Info("SaveHandler", "Document.Save() returned for " + title + ".");
         }
 
         private void DoSync(UIApplication uiApp, Document doc, EffectiveSettings settings)
@@ -350,7 +385,9 @@ namespace SafeSave.Engine
                     break;
             }
 
+            _context.Logger.Info("SaveHandler", "Calling SynchronizeWithCentral for " + title + ".");
             doc.SynchronizeWithCentral(transact, sync);
+            _context.Logger.Info("SaveHandler", "SynchronizeWithCentral returned for " + title + ".");
         }
 
         private void TakeSnapshotAsync(DocumentState state, SnapshotKind kind)
@@ -409,15 +446,69 @@ namespace SafeSave.Engine
             }
 
             EffectiveSettings settings = state.Settings ?? _context.GetSettingsFor(doc);
-            FirstRunWindow window = new FirstRunWindow(
-                title,
-                ServiceContext.DescribeModelKind(state.Kind),
-                settings.SaveIntervalMinutes);
+            FirstRunWindow window;
+            try
+            {
+                window = new FirstRunWindow(
+                    title,
+                    ServiceContext.DescribeModelKind(state.Kind),
+                    settings.SaveIntervalMinutes);
+            }
+            catch (Exception ex)
+            {
+                // Never leave FirstRunQueued stuck on: a failed prompt must not
+                // suppress retries or block later requests.
+                state.FirstRunQueued = false;
+                _context.Logger.Warn("SaveHandler",
+                    "First-run prompt could not be created for " + title + ": " + ex.Message);
+                return;
+            }
 
-            bool? result = RevitWindowHelper.ShowDialog(window);
-            state.FirstRunQueued = false;
+            _context.Logger.Info("SaveHandler",
+                "Showing first-run prompt (modeless) for " + title + ".");
+            // v1.0.3 freeze fix: MODELESS. A modal ShowDialog here pumped a
+            // nested message loop inside the ExternalEvent handler, which
+            // could re-enter Revit API calls and freeze Revit 2025. The
+            // user's choice is applied on Closed (UI thread, after this
+            // handler has returned to Revit).
+            window.Closed += delegate
+            {
+                try
+                {
+                    ApplyFirstRunChoice(state, doc, path, title, pf, window);
+                }
+                catch (Exception ex)
+                {
+                    _context.Logger.Warn("SaveHandler",
+                        "First-run choice failed for " + title + ": " + ex.Message);
+                }
+                finally
+                {
+                    state.FirstRunQueued = false;
+                }
+            };
+            try
+            {
+                RevitWindowHelper.SetOwner(window);
+                window.Show();
+            }
+            catch (Exception ex)
+            {
+                state.FirstRunQueued = false;
+                _context.Logger.Warn("SaveHandler",
+                    "First-run prompt could not be shown for " + title + ": " + ex.Message);
+            }
+        }
 
-            if (result.HasValue && result.Value)
+        private void ApplyFirstRunChoice(
+            DocumentState state, Document doc, string path, string title,
+            ProjectSettingsFile pf, FirstRunWindow window)
+        {
+            _context.Logger.Info("SaveHandler",
+                "First-run choice for " + title + ": started=" + window.WasStarted +
+                ", notNow=" + window.WasNotNow + ".");
+
+            if (window.WasStarted)
             {
                 if (pf.Values == null) pf.Values = new SettingsLayer();
                 pf.Values.AutoSaveEnabled = true;
@@ -439,9 +530,11 @@ namespace SafeSave.Engine
                 _context.Settings.SaveProjectSettingsFor(path, title, pf);
                 _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_ToggledOff, title));
             }
-            // Esc (null): no decision recorded; the prompt may appear next open.
+            // Esc / closed without a button: no decision recorded; the prompt
+            // may appear next open.
 
-            _context.RefreshDocumentSettings(doc);
+            try { _context.RefreshDocumentSettings(doc); }
+            catch { }
         }
 
         private void DoApplyBackupCount(UIApplication uiApp, DocumentState state, int backupCount)
@@ -519,7 +612,8 @@ namespace SafeSave.Engine
                 string body = string.Format(syncOnly ? Strings.Saving_SyncText : Strings.Saving_Text, title);
                 SavingWindow window = new SavingWindow(windowTitle, body);
                 RevitWindowHelper.SetOwner(window);
-                window.ShowAndPump();
+                window.ShowForSave();
+                _context.Logger.Info("SaveHandler", "Saving window shown for " + title + ".");
                 return window;
             }
             catch (Exception ex)

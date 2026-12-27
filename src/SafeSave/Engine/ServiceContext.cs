@@ -306,6 +306,8 @@ namespace SafeSave.Engine
         {
             if (request == null) return;
             SaveHandler.Enqueue(request);
+            Logger.Info("ServiceContext",
+                "Queued " + request.Kind + " for document " + request.DocumentKey + ".");
             try { SaveEvent.Raise(); }
             catch (Exception ex) { Logger.Warn("ServiceContext", "ExternalEvent.Raise failed: " + ex.Message); }
         }

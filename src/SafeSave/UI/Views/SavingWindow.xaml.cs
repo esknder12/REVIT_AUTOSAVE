@@ -1,7 +1,6 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Threading;
 
 namespace SafeSave.UI.Views
 {
@@ -13,6 +12,11 @@ namespace SafeSave.UI.Views
     /// thread is the very thread that has to perform the save. Closing is blocked
     /// until <see cref="Finish"/> is called by the handler in a finally block, so
     /// the window always disappears by itself whether the save succeeded or failed.
+    ///
+    /// IMPORTANT (v1.0.3 freeze fix): never pump the WPF dispatcher here.
+    /// Dispatcher.Invoke from inside Revit's ExternalEvent handler can deadlock
+    /// or re-enter Revit API calls while a save is pending, which froze/crashed
+    /// Revit 2025. UpdateLayout only forces this window's own layout pass.
     /// </summary>
     public partial class SavingWindow : Window
     {
@@ -25,16 +29,15 @@ namespace SafeSave.UI.Views
             BodyText.Text = body ?? string.Empty;
         }
 
-        public void ShowAndPump()
+        public void ShowForSave()
         {
             Show();
-            Activate();
-            Focus();
             try
             {
-                // Flush one render pass so the window is painted before Revit's
-                // synchronous save freezes the UI thread.
-                Dispatcher.Invoke(DispatcherPriority.Render, new Action(delegate { }));
+                // Force our own layout so the window has its final size before
+                // Revit's synchronous save takes the UI thread. Deliberately NO
+                // Dispatcher.Invoke pump (see class remarks).
+                UpdateLayout();
             }
             catch
             {

@@ -55,7 +55,7 @@
         <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.Pane_LastSnapshot}" Style="{StaticResource BodyText}" Margin="0,6,0,0" />
         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LastSnapshotText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,6,0,0" />
 
-        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Visibility="{Binding ShowSyncRows, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Visibility="{Binding ShowSyncRows, Converter={StaticResource BoolToVisibilityConverter}}">
           <Grid Margin="0,6,0,0">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*" />
@@ -77,7 +77,7 @@
       </StackPanel>
       <Button Content="{x:Static res:Strings.Pane_SyncNowButton}" Style="{StaticResource BaseButton}"
               Command="{Binding SyncNowCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="110"
-              Visibility="{Binding ShowSyncButton, Converter={StaticResource BooleanToVisibilityConverter}}" />
+              Visibility="{Binding ShowSyncButton, Converter={StaticResource BoolToVisibilityConverter}}" />
 
       <TextBlock Text="{x:Static res:Strings.Pane_ProtectedSinceNote}" Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
 
@@ -94,7 +94,7 @@
       </Grid>
 
       <TextBlock Text="{x:Static res:Strings.Pane_NoActivityYet}" Style="{StaticResource CaptionText}" Margin="0,8,0,0"
-                 Visibility="{Binding HasNoActivity, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                 Visibility="{Binding HasNoActivity, Converter={StaticResource BoolToVisibilityConverter}}" />
 
       <ItemsControl ItemsSource="{Binding ActivityItems}" Margin="0,8,0,0">
         <ItemsControl.ItemTemplate>

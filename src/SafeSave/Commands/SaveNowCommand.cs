@@ -28,6 +28,8 @@ namespace SafeSave.Commands
                 DocumentState state = App.Context.GetActiveState();
                 if (state != null)
                 {
+                    App.Context.Logger.Info("SaveNowCommand",
+                        "Save now clicked for " + ServiceContext.DisplayTitle(state) + ".");
                     App.Context.RequestSave(state.Key, SaveRequestKind.ManualSave, true);
                 }
                 return Result.Succeeded;
