@@ -134,21 +134,39 @@ jobs:
         shell: pwsh
         run: |
           $out = @()
-          $out += "===== PIN SDK 8: MINIMAL + R2025 ====="
           '{"sdk":{"version":"8.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
-          $out += (dotnet --version)
-          dotnet build tools\minimal-wpf\Minimal.csproj -c Release --nologo -v minimal 2>&1 | Tee-Object diag-minimal.log
-          $out += "MINIMAL-EXIT=$LASTEXITCODE"
-          $out += (Get-Content diag-minimal.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim() })
           dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-r2025.log
           $out += "R2025-EXIT=$LASTEXITCODE"
-          $out += (Get-Content diag-r2025.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
-          $out += "===== PIN SDK 10: R2027 ====="
-          '{"sdk":{"version":"10.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
-          $out += (dotnet --version)
-          dotnet build src\SafeSave\SafeSave.R2027.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-r2027.log
-          $out += "R2027-EXIT=$LASTEXITCODE"
-          $out += (Get-Content diag-r2027.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
+          $out += "--- all errors (first 25) ---"
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "error CS[0-9]+" | Select-Object -First 25 | ForEach-Object { $_.Line.Trim() })
+          $out += "--- wpftmp project ---"
+          $tmp = Get-ChildItem -Recurse -Filter "*_wpftmp.csproj" -Path src -ErrorAction SilentlyContinue | Select-Object -First 1
+          $out += "WPFTMP=$($tmp.FullName)"
+          if ($tmp) {
+            $out += (Get-Content $tmp.FullName | Select-String -Pattern "PackageReference|Reference Include|TargetFramework|DefineConstants|AssemblyName|HintPath" | Select-Object -First 30 | ForEach-Object { $_.Line.Trim() })
+          }
+          $out += "--- stub type visibility (reflection) ---"
+          try {
+            $assets = Get-Content "src\SafeSave\obj\SafeSave.R2025\project.assets.json" -Raw | ConvertFrom-Json
+            $dll = $null
+            foreach ($lib in $assets.libraries.PSObject.Properties) {
+              if ($lib.Name -like "*RevitAPI/*") {
+                $cand = Join-Path $env:USERPROFILE ".nuget\packages\$($lib.Name.Replace('/', '\'))\lib\net8.0\RevitAPI.dll"
+                if (Test-Path $cand) { $dll = $cand }
+                $cand2 = Join-Path $env:USERPROFILE ".nuget\packages\$($lib.Name.Replace('/', '\'))\ref\net8.0\RevitAPI.dll"
+                if (Test-Path $cand2) { $dll = $cand2 }
+              }
+            }
+            $out += "STUBDLL=$dll"
+            if ($dll) {
+              $asm = [System.Reflection.Assembly]::LoadFrom($dll)
+              foreach ($tn in @("Autodesk.Revit.DB.Events.DocumentOpenedEventArgs", "Autodesk.Revit.DB.Events.DocumentPrintingStartedEventArgs", "Autodesk.Revit.DB.Events.DocumentSynchronizedWithCentralEventArgs")) {
+                $ty = $null
+                try { $ty = $asm.GetType($tn, $false) } catch { $ty = $null }
+                if ($ty) { $out += "TYPE $tn IsPublic=$($ty.IsPublic) IsNotPublic=$($ty.IsNotPublic)" } else { $out += "TYPE $tn NOT-FOUND" }
+              }
+            }
+          } catch { $out += "REFLECTION-FAILED: $($_.Exception.Message)" }
           $out | Set-Content diag-excerpt.txt -Encoding utf8
           Write-Output "excerpt written"
 
