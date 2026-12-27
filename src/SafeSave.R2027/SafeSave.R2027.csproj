@@ -14,18 +14,25 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DefineConstants>$(DefineConstants);REVIT2026_API;REVIT2027_API</DefineConstants>
     <RevitApiDir Condition="'$(RevitApiDir)'==''">C:\Program Files\Autodesk\Revit 2027</RevitApiDir>
+    <RevitApiStubVersion Condition="'$(RevitApiStubVersion)'==''">2027.*</RevitApiStubVersion>
+    <UseStubRevitApi Condition="'$(UseStubRevitApi)'==''">false</UseStubRevitApi>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\SafeSave.Core\SafeSave.Core.csproj" />
-    <Reference Include="RevitAPI">
+    <!-- Local build (default): reference the installed Revit -->
+    <Reference Include="RevitAPI" Condition="'$(UseStubRevitApi)' != 'true'">
       <HintPath>$(RevitApiDir)\RevitAPI.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="RevitAPIUI">
+    <Reference Include="RevitAPIUI" Condition="'$(UseStubRevitApi)' != 'true'">
       <HintPath>$(RevitApiDir)\RevitAPIUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- CI / machines without Revit: reference-only API assemblies from NuGet.
+         Build with: dotnet build -p:UseStubRevitApi=true -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitApiStubVersion)" Condition="'$(UseStubRevitApi)' == 'true'" PrivateAssets="All" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitApiStubVersion)" Condition="'$(UseStubRevitApi)' == 'true'" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>

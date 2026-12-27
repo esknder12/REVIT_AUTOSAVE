@@ -60,6 +60,17 @@ All builds are `Deterministic` via `Directory.Build.props`.
 - **2027 all-users folder:** `%ProgramFiles%\Autodesk\Revit\Addins\2027\`
   (installer handles it; see `installer/SafeSave.iss`).
 
+## Building the installer EXE (GitHub Actions)
+
+`.github/workflows/build-installer.yml` builds everything on a Windows runner
+with **no Revit install needed**: reference-only Revit API assemblies come from
+the `Nice3point.Revit.Api.*` NuGet packages (enabled per project with
+`-p:UseStubRevitApi=true`). It runs the unit tests, builds 2023/2025/2026/2027,
+compiles `SafeSave-Setup-1.0.0.exe` with Inno Setup, and uploads it as the
+**SafeSave-Setup-EXE** workflow artifact (push a `v*` tag to also attach it to
+a GitHub Release). The same stub mode works locally:
+`dotnet build src\SafeSave.R2025\SafeSave.R2025.csproj -p:UseStubRevitApi=true`.
+
 ## Manual (per-user) deployment for development
 
 Close Revit, copy the two DLLs to a stable folder, and put this manifest in
