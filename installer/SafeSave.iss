@@ -15,7 +15,7 @@
 ; %LocalAppData%\SafeSave (settings, snapshots, logs) is deliberately preserved.
 
 #define MyAppName "SafeSave for Revit"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "SafeSave"
 #define MyAppExeName "SafeSave.dll"
 #define AddInClientId "C4E7B219-5A6D-4F03-8B1C-2D3E4F5A6B7C"
@@ -124,10 +124,19 @@ begin
 end;
 
 procedure WriteManifest(Year: String; StageFolder: String);
+var
+  Root: String;
 begin
   { Only register versions whose payload was actually staged on this build. }
   if FileExists(PayloadAssembly(StageFolder)) then
-    WriteManifestTo(ManifestFolder(Year), StageFolder);
+  begin
+    { Write BOTH subfolder spellings ("2025" and "Revit 2025"): Revit versions
+      differ in which one they scan, and a manifest in the unscanned spelling
+      is simply ignored. This eliminates "installed but no tab" failures. }
+    Root := ManifestRoot(Year);
+    WriteManifestTo(Root + '\' + Year, StageFolder);
+    WriteManifestTo(Root + '\Revit ' + Year, StageFolder);
+  end;
 end;
 
 procedure InstallManifests;
@@ -145,7 +154,25 @@ begin
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Found: String;
 begin
   if CurStep = ssPostInstall then
+  begin
     InstallManifests;
+    Found := '';
+    if RevitInstalled('2023') or RevitInstalled('2024') then Found := Found + '2023/2024 ';
+    if RevitInstalled('2025') then Found := Found + '2025 ';
+    if RevitInstalled('2026') then Found := Found + '2026 ';
+    if RevitInstalled('2027') then Found := Found + '2027 ';
+    if Found <> '' then
+      MsgBox('SafeSave installed for Revit: ' + Found + #13#10 + #13#10 +
+             'Please fully close and reopen Revit - the SafeSave tab will appear in the ribbon.',
+             mbInformation, MB_OK)
+    else
+      MsgBox('SafeSave payload installed, but no Revit version was detected. ' +
+             'If Revit is installed in a custom location, reinstall after closing Revit, ' +
+             'or run tools\\diagnose-install.ps1 from the repository for a diagnosis.',
+             mbInformation, MB_OK);
+  end;
 end;

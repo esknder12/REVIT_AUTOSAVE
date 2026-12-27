@@ -40,35 +40,81 @@ namespace SafeSave
         public Result OnStartup(UIControlledApplication application)
         {
             RegisterAssemblyResolveFirst();
+            _controlledApplication = application;
 
+            if (Context != null)
+            {
+                // Duplicate load (e.g. manifest found twice): keep the first instance.
+                LogStartupError("OnStartup called again; ignoring duplicate load.", null);
+                return Result.Succeeded;
+            }
+
+            // Each step is isolated: a failure in settings/pane/events must never
+            // prevent the ribbon tab from appearing.
             try
             {
-                _controlledApplication = application;
                 Context = new ServiceContext();
                 Context.Logger.Info("App", "SafeSave starting (licence gate: " +
                     SafeSave.Licensing.LicenseGate.IsLicensed() + ", edition " +
                     SafeSave.Licensing.LicenseGate.Edition + ").");
-
-                SubscribeEvents(application);
-                RegisterDockablePane(application);
-                CreateRibbon(application);
-
-                Context.Start();
-                return Result.Succeeded;
             }
             catch (Exception ex)
             {
-                try
+                LogStartupError("ServiceContext creation failed.", ex);
+            }
+
+            try { SubscribeEvents(application); }
+            catch (Exception ex) { LogStartupError("SubscribeEvents failed.", ex); }
+
+            try { RegisterDockablePane(application); }
+            catch (Exception ex) { LogStartupError("RegisterDockablePane failed.", ex); }
+
+            bool ribbonOk = false;
+            try
+            {
+                CreateRibbon(application);
+                ribbonOk = true;
+            }
+            catch (Exception ex)
+            {
+                LogStartupError("CreateRibbon failed.", ex);
+            }
+
+            if (Context != null)
+            {
+                try { Context.Start(); }
+                catch (Exception ex) { LogStartupError("Context.Start failed.", ex); }
+            }
+
+            return ribbonOk ? Result.Succeeded : Result.Failed;
+        }
+
+        private static void LogStartupError(string message, Exception ex)
+        {
+            try
+            {
+                if (Context != null)
                 {
-                    if (Context != null)
-                    {
-                        Context.Logger.Error("App", "Startup failed.", ex);
-                    }
+                    Context.Logger.Error("App", message, ex);
+                    return;
                 }
-                catch
-                {
-                }
-                return Result.Failed;
+            }
+            catch
+            {
+            }
+            try
+            {
+                string dir = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "SafeSave", "Logs");
+                System.IO.Directory.CreateDirectory(dir);
+                System.IO.File.AppendAllText(
+                    System.IO.Path.Combine(dir, "startup-errors.txt"),
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + message +
+                    (ex != null ? " " + ex : string.Empty) + Environment.NewLine);
+            }
+            catch
+            {
             }
         }
 

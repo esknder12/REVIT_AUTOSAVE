@@ -66,7 +66,7 @@ Also spot-check:
 
 | Symptom | Check |
 |---|---|
-| No SafeSave tab in Revit | Manifest deployed? `%APPDATA%\Autodesk\Revit\Addins\<version>\SafeSave.addin` exists and its `<Assembly>` points at a real `SafeSave.dll` next to `SafeSave.Core.dll`. Revit fully closed/reopened since deploying? |
+| No SafeSave tab in Revit | Run `tools\diagnose-install.ps1` and read its report. Manifest deployed? `%APPDATA%\Autodesk\Revit\Addins\<version>\SafeSave.addin` exists and its `<Assembly>` points at a real `SafeSave.dll` next to `SafeSave.Core.dll`. Revit fully closed/reopened since deploying? |
 | Add-in loads but panel missing | Auto-save drop-down → **Status panel**; or enable "Show status panel at startup" in Settings |
 | Nothing saves | Panel state + *Recent activity* tells you why (Waiting/Skipped/…). Log: `%LocalAppData%\SafeSave\Logs\safesave-yyyyMMdd.log` |
 | Build errors | You need the SDK matching your Revit (see above) and Revit installed at the default path, or pass `-Revit2025ApiDir` etc. to `build-all.ps1` |
@@ -80,10 +80,15 @@ Delete `SafeSave.addin`, `SafeSave.dll` and `SafeSave.Core.dll` from
 
 ## What was already verified without Revit
 
-In the (Linux) development sandbox, which has no Revit/.NET: all C# files parse
-cleanly, all XAML/project XML is well-formed, all 172 resource strings match
-their usages exactly, all XAML bindings resolve to view-model properties, and
-the required Revit API surface (`IsModifiable`, `IsInEditMode`, `SynchronizeWithCentral`,
+GitHub Actions (Windows) compiles all four Revit targets and the installer on
+every push: `SafeSave-Setup-1.0.1.exe` on the
+[v1.0.1 release](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.1)
+is that build. The unit tests (settings merging, scheduling, snapshot naming,
+cleanup planning) also run in CI. Static checks in the development sandbox:
+all C# files parse cleanly, all XAML/project XML is well-formed, all 172
+resource strings match their usages exactly, all XAML bindings resolve to
+view-model properties, and the required Revit API surface (`IsModifiable`,
+`IsInEditMode`, `SynchronizeWithCentral`,
 `MaximumBackups`, ExternalEvent, dockable pane…) is present. The unit tests in
 `tests\SafeSave.Core.Tests` run on Windows via step 1 of `test-plugin.ps1`;
 the in-Revit checklist above is the remaining manual pass.
