@@ -31,13 +31,21 @@ namespace SafeSave.Core.Services
     }
 
     /// <summary>
-    /// Snapshot file naming:  Tower-A_20261227_142530_autosave.rvt
-    /// The kind token makes the Restore window's Type column possible without a database.
+    /// Snapshot file naming (v1.0.12, pilot request): Revit-style numbered
+    /// backups beside the project file, e.g. Tower-A_20261227_142530.0001.rvt
+    /// (sequence .0001, .0002, ... within the same second). The pre-v1.0.12
+    /// format Tower-A_20261227_142530_autosave.rvt still parses so older
+    /// snapshots remain restorable.
     /// </summary>
     public static class SnapshotNaming
     {
         private static readonly Regex Pattern = new Regex(
             @"^(?<project>.+)_(?<date>\d{8})_(?<time>\d{6})_(?<kind>autosave|manual|sync)(?<ext>\.[^.]+)$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        // v1.0.12 format: Project_yyyyMMdd_HHmmss.NNNN.rvt (Revit-style sequence).
+        private static readonly Regex NumberedPattern = new Regex(
+            @"^(?<project>.+)_(?<date>\d{8})_(?<time>\d{6})\.(?<seq>\d{4})(?<ext>\.[^.]+)$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         public static string SanitizeProjectName(string projectFileName)
@@ -66,33 +74,20 @@ namespace SafeSave.Core.Services
             return cleaned.Length == 0 ? "Project" : cleaned;
         }
 
-        public static string BuildSnapshotFileName(string projectFileName, DateTime timestamp, SnapshotKind kind)
+        public static string BuildSnapshotFileName(string projectFileName, DateTime timestamp, int sequence)
         {
             string ext = Path.GetExtension(projectFileName ?? string.Empty);
             if (string.IsNullOrWhiteSpace(ext))
             {
                 ext = ".rvt";
             }
-            string token;
-            switch (kind)
-            {
-                case SnapshotKind.ManualSave:
-                    token = "manual";
-                    break;
-                case SnapshotKind.Sync:
-                    token = "sync";
-                    break;
-                default:
-                    token = "autosave";
-                    break;
-            }
             return string.Format(
                 CultureInfo.InvariantCulture,
-                "{0}_{1}_{2}_{3}{4}",
+                "{0}_{1}_{2}.{3:D4}{4}",
                 SanitizeProjectName(projectFileName),
                 timestamp.ToString("yyyyMMdd"),
                 timestamp.ToString("HHmmss"),
-                token,
+                Math.Max(1, sequence),
                 ext.ToLowerInvariant());
         }
 
@@ -103,10 +98,15 @@ namespace SafeSave.Core.Services
             {
                 return false;
             }
-            Match m = Pattern.Match(fileName);
-            if (!m.Success)
+            Match m = NumberedPattern.Match(fileName);
+            bool numbered = m.Success;
+            if (!numbered)
             {
-                return false;
+                m = Pattern.Match(fileName);
+                if (!m.Success)
+                {
+                    return false;
+                }
             }
             DateTime ts;
             if (!DateTime.TryParseExact(
@@ -119,9 +119,12 @@ namespace SafeSave.Core.Services
                 return false;
             }
             SnapshotKind kind = SnapshotKind.AutoSave;
-            string token = m.Groups["kind"].Value.ToLowerInvariant();
-            if (token == "manual") kind = SnapshotKind.ManualSave;
-            else if (token == "sync") kind = SnapshotKind.Sync;
+            if (!numbered)
+            {
+                string token = m.Groups["kind"].Value.ToLowerInvariant();
+                if (token == "manual") kind = SnapshotKind.ManualSave;
+                else if (token == "sync") kind = SnapshotKind.Sync;
+            }
 
             info = new SnapshotInfo
             {

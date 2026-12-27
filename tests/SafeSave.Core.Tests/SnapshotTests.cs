@@ -9,27 +9,36 @@ namespace SafeSave.Core.Tests
     public class SnapshotTests
     {
         [Fact]
-        public void FileNameRoundTripsWithKind()
+        public void FileNameRoundTripsNumbered()
         {
             DateTime ts = new DateTime(2026, 12, 27, 14, 25, 30);
-            string name = SnapshotNaming.BuildSnapshotFileName("Tower-A.rvt", ts, SnapshotKind.AutoSave);
-            Assert.Equal("Tower-A_20261227_142530_autosave.rvt", name);
+            string name = SnapshotNaming.BuildSnapshotFileName("Tower-A.rvt", ts, 1);
+            Assert.Equal("Tower-A_20261227_142530.0001.rvt", name);
 
             SnapshotInfo info;
             Assert.True(SnapshotNaming.TryParseSnapshotFileName(name, out info));
             Assert.Equal("Tower-A", info.ProjectName);
             Assert.Equal(ts, info.Timestamp);
-            Assert.Equal(SnapshotKind.AutoSave, info.Kind);
         }
 
-        [Theory]
-        [InlineData(SnapshotKind.ManualSave, "manual")]
-        [InlineData(SnapshotKind.Sync, "sync")]
-        public void KindTokensAreStable(SnapshotKind kind, string token)
+        [Fact]
+        public void SequenceIsFormattedAndKindTokenGone()
         {
             string name = SnapshotNaming.BuildSnapshotFileName(
-                "Proj.rvt", new DateTime(2026, 1, 2, 3, 4, 5), kind);
-            Assert.Contains("_" + token + ".rvt", name);
+                "Proj.rvt", new DateTime(2026, 1, 2, 3, 4, 5), 3);
+            Assert.EndsWith(".0003.rvt", name);
+            Assert.DoesNotContain("autosave", name);
+            Assert.DoesNotContain("manual", name);
+        }
+
+        [Fact]
+        public void LegacyKindNamesStillParse()
+        {
+            SnapshotInfo info;
+            Assert.True(SnapshotNaming.TryParseSnapshotFileName(
+                "Tower-A_20261227_142530_manual.rvt", out info));
+            Assert.Equal("Tower-A", info.ProjectName);
+            Assert.Equal(SnapshotKind.ManualSave, info.Kind);
         }
 
         [Fact]

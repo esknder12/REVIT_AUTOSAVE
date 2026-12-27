@@ -405,21 +405,27 @@ namespace SafeSave.Engine
                     string folderName = Snapshots.ProjectFolderName(fileName);
                     if (!map.ContainsKey(folderName))
                     {
-                        map[folderName] = Snapshots.GetProjectFolder(root, fileName);
+                        map[folderName] = root;
                     }
                 }
                 catch { }
             }
             try
             {
+                // Custom shared folder is flat (v1.0.12): discover projects
+                // from snapshot filename prefixes parsed in that folder.
                 string customRoot = GetSettingsForActiveOrGlobal().SnapshotFolder;
-                if (!string.IsNullOrWhiteSpace(customRoot))
+                if (!string.IsNullOrWhiteSpace(customRoot) && System.IO.Directory.Exists(customRoot))
                 {
-                    foreach (string name in Snapshots.ListProjectNames(customRoot))
+                    foreach (string file in System.IO.Directory.GetFiles(customRoot))
                     {
-                        if (!map.ContainsKey(name))
+                        SafeSave.Core.Services.SnapshotInfo info;
+                        if (SafeSave.Core.Services.SnapshotNaming.TryParseSnapshotFileName(
+                                System.IO.Path.GetFileName(file), out info) &&
+                            info != null && !string.IsNullOrWhiteSpace(info.ProjectName) &&
+                            !map.ContainsKey(info.ProjectName))
                         {
-                            map[name] = Snapshots.GetProjectFolder(customRoot, name);
+                            map[info.ProjectName] = customRoot;
                         }
                     }
                 }

@@ -58,8 +58,7 @@ namespace SafeSave.UI.ViewModels
             _snapshotFolder = _initial.SnapshotFolder ?? string.Empty;
             _snapshotsToKeep = _initial.SnapshotsToKeep;
             _snapshotSizeLimitGB = _initial.SnapshotSizeLimitGB;
-            _spaceUsedText = SnapshotNaming.FormatBytes(
-                context.Snapshots.GetSpaceUsedBytes(CurrentSnapshotRoot()));
+            _spaceUsedText = SnapshotNaming.FormatBytes(CurrentSpaceUsedBytes());
 
             _syncEnabled = _initial.SyncEnabled;
             _syncIntervalMinutes = _initial.SyncIntervalMinutes;
@@ -118,6 +117,24 @@ namespace SafeSave.UI.ViewModels
         public bool RelinquishKeep { get { return _relinquish == RelinquishChoice.KeepEverything; } set { if (value) RelinquishChoiceValue = RelinquishChoice.KeepEverything; } }
         public bool RelinquishElements { get { return _relinquish == RelinquishChoice.RelinquishElementsOnly; } set { if (value) RelinquishChoiceValue = RelinquishChoice.RelinquishElementsOnly; } }
         public bool RelinquishAll { get { return _relinquish == RelinquishChoice.RelinquishEverything; } set { if (value) RelinquishChoiceValue = RelinquishChoice.RelinquishEverything; } }
+
+        /// <summary>ComboBox index for the relinquish choice (v1.0.12 rebuild:
+        /// 0 = keep everything, 1 = relinquish elements, 2 = relinquish all).</summary>
+        public int RelinquishIndex
+        {
+            get
+            {
+                if (_relinquish == RelinquishChoice.RelinquishElementsOnly) return 1;
+                if (_relinquish == RelinquishChoice.RelinquishEverything) return 2;
+                return 0;
+            }
+            set
+            {
+                RelinquishChoiceValue = value == 1
+                    ? RelinquishChoice.RelinquishElementsOnly
+                    : value == 2 ? RelinquishChoice.RelinquishEverything : RelinquishChoice.KeepEverything;
+            }
+        }
         public int SyncJitterMaxSeconds { get { return _syncJitterMaxSeconds; } set { SetProperty(ref _syncJitterMaxSeconds, value); } }
         public int SyncRetryMinutes { get { return _syncRetryMinutes; } set { SetProperty(ref _syncRetryMinutes, value); } }
 
@@ -182,8 +199,28 @@ namespace SafeSave.UI.ViewModels
             return ok;
         }
 
-        /// <summary>Snapshot root for the active project (beside its file by
-        /// default, custom folder when set) - v1.0.9.</summary>
+        private long CurrentSpaceUsedBytes()
+        {
+            return SpaceUsedBytesFor(CurrentSnapshotRoot());
+        }
+
+        private long SpaceUsedBytesFor(string folder)
+        {
+            try
+            {
+                DocumentState state = _context.GetActiveState();
+                string fileName = state != null ? System.IO.Path.GetFileName(state.PathName ?? string.Empty) : null;
+                if (!string.IsNullOrWhiteSpace(fileName))
+                {
+                    return _context.Snapshots.GetProjectSnapshotBytes(folder, fileName);
+                }
+            }
+            catch { }
+            return _context.Snapshots.GetSpaceUsedBytes(folder);
+        }
+
+        /// <summary>Snapshot folder for the active project (beside its file by
+        /// default, custom folder when set) - v1.0.9/v1.0.12 flat layout.</summary>
         private string CurrentSnapshotRoot()
         {
             try
@@ -205,7 +242,7 @@ namespace SafeSave.UI.ViewModels
                 string folder = string.IsNullOrWhiteSpace(_snapshotFolder)
                     ? CurrentSnapshotRoot()
                     : _snapshotFolder.Trim();
-                SpaceUsedText = SnapshotNaming.FormatBytes(_context.Snapshots.GetSpaceUsedBytes(folder));
+                SpaceUsedText = SnapshotNaming.FormatBytes(SpaceUsedBytesFor(folder));
             }
             catch
             {

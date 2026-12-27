@@ -130,8 +130,16 @@ namespace SafeSave.UI.ViewModels
             {
                 folder = System.IO.Path.Combine(_snapshotRoot, _selectedProject);
             }
-            List<SnapshotInfo> infos = _context.Snapshots.ListSnapshotsInFolder(folder)
+            // Flat layout (v1.0.12): folder may hold several projects -
+            // filter to the selected one. Also merge legacy locations
+            // (v1.0.9 'SafeSave Backups' subfolder, pre-v1.0.9 LocalAppData)
+            // so older snapshots stay restorable.
+            List<SnapshotInfo> infos = _context.Snapshots.ListSnapshotsInFolder(folder, _selectedProject)
                 .OrderByDescending(s => s.Timestamp).ToList();
+            AddLegacySnapshots(infos, System.IO.Path.Combine(folder, "SafeSave Backups", _selectedProject));
+            AddLegacySnapshots(infos, System.IO.Path.Combine(
+                SafeSave.Core.Models.EffectiveSettings.DefaultSnapshotFolder(), _selectedProject));
+            infos = infos.OrderByDescending(s => s.Timestamp).ToList();
             foreach (SnapshotInfo info in infos)
             {
                 Rows.Add(new SnapshotRowViewModel { Info = info });
@@ -139,6 +147,28 @@ namespace SafeSave.UI.ViewModels
             HasSnapshots = Rows.Count > 0;
             OnPropertyChanged("HasNoSnapshots");
             SelectedSnapshot = Rows.Count > 0 ? Rows[0] : null; // newest selected (spec)
+        }
+
+        private void AddLegacySnapshots(List<SnapshotInfo> infos, string legacyFolder)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(legacyFolder) || !System.IO.Directory.Exists(legacyFolder)) return;
+                foreach (SnapshotInfo legacy in _context.Snapshots.ListSnapshotsInFolder(legacyFolder, _selectedProject))
+                {
+                    bool duplicate = false;
+                    foreach (SnapshotInfo existing in infos)
+                    {
+                        if (string.Equals(existing.FullPath, legacy.FullPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            duplicate = true;
+                            break;
+                        }
+                    }
+                    if (!duplicate) infos.Add(legacy);
+                }
+            }
+            catch { }
         }
     }
 }

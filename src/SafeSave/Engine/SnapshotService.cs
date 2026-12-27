@@ -44,12 +44,12 @@ namespace SafeSave.Engine
         }
 
         /// <summary>
-        /// Snapshot root for a project file (v1.0.9, pilot request): when the
-        /// user has not set a custom snapshot folder, snapshots live beside
-        /// the project file in a "SafeSave Backups" subfolder of the project
-        /// folder - the same location family as Revit's own numbered backups
-        /// (*.001.rvt) - instead of the hidden LocalAppData default. A custom
-        /// SnapshotFolder setting always wins (single shared root).
+        /// Snapshot FOLDER for a project file. v1.0.12 (pilot request): no
+        /// subfolders - by default snapshots are written directly into the
+        /// project file's own folder, Revit-style numbered names beside the
+        /// main file. A custom SnapshotFolder setting wins (shared folder,
+        /// still flat). Several projects may share one folder; snapshot
+        /// files are distinguished by their project-name prefix.
         /// </summary>
         public string GetSnapshotRoot(string sourcePath, EffectiveSettings settings)
         {
@@ -60,7 +60,7 @@ namespace SafeSave.Engine
             string dir = string.IsNullOrWhiteSpace(sourcePath) ? null : Path.GetDirectoryName(sourcePath);
             if (!string.IsNullOrWhiteSpace(dir))
             {
-                return Path.Combine(dir, "SafeSave Backups");
+                return dir;
             }
             return settings != null ? settings.ResolvedSnapshotFolder : EffectiveSettings.DefaultSnapshotFolder();
         }
@@ -89,17 +89,21 @@ namespace SafeSave.Engine
                     return result;
                 }
 
-                string folder = GetProjectFolder(GetSnapshotRoot(sourcePath, settings), projectFileName);
+                string folder = GetSnapshotRoot(sourcePath, settings);
                 Directory.CreateDirectory(folder);
 
-                string fileName = SnapshotNaming.BuildSnapshotFileName(projectFileName, DateTime.Now, kind);
-                string dest = Path.Combine(folder, fileName);
-                int suffix = 1;
-                while (File.Exists(dest))
+                // Revit-style numbered snapshot beside the project file:
+                // <Project>_<yyyyMMdd_HHmmss>.0001.rvt, .0002 within the
+                // same second or on collision with an existing file.
+                DateTime stamp = DateTime.Now;
+                string dest;
+                int sequence = 1;
+                while (true)
                 {
-                    dest = Path.Combine(folder, Path.GetFileNameWithoutExtension(fileName) + "_" + suffix +
-                        Path.GetExtension(fileName));
-                    suffix++;
+                    string fileName = SnapshotNaming.BuildSnapshotFileName(projectFileName, stamp, sequence);
+                    dest = Path.Combine(folder, fileName);
+                    if (!File.Exists(dest)) break;
+                    sequence++;
                 }
 
                 long sourceLength = new FileInfo(sourcePath).Length;
@@ -117,7 +121,7 @@ namespace SafeSave.Engine
                 result.SnapshotPath = dest;
                 result.SizeBytes = copiedLength;
 
-                Prune(folder, settings);
+                Prune(folder, settings, projectFileName);
                 return result;
             }
             catch (Exception ex)
@@ -129,11 +133,13 @@ namespace SafeSave.Engine
         }
 
         /// <summary>Delete oldest snapshots beyond the count/size limits. Never deletes the newest.</summary>
-        public void Prune(string projectFolder, EffectiveSettings settings)
+        public void Prune(string projectFolder, EffectiveSettings settings, string projectFileName)
         {
             try
             {
-                List<SnapshotInfo> snapshots = ListSnapshotsInFolder(projectFolder);
+                // Scoped to this project: the folder may be shared with other
+                // projects' files (default beside-file location).
+                List<SnapshotInfo> snapshots = ListSnapshotsInFolder(projectFolder, projectFileName);
                 long limitBytes = (long)(settings.SnapshotSizeLimitGB * 1024.0 * 1024.0 * 1024.0);
                 List<SnapshotInfo> toDelete = RetentionPlanner.SelectForDeletion(
                     snapshots, settings.SnapshotsToKeep, limitBytes);
@@ -149,7 +155,7 @@ namespace SafeSave.Engine
             }
         }
 
-        public List<SnapshotInfo> ListSnapshotsInFolder(string projectFolder)
+        public List<SnapshotInfo> ListSnapshotsInFolder(string projectFolder, string projectFileName = null)
         {
             List<SnapshotInfo> list = new List<SnapshotInfo>();
             try
@@ -180,6 +186,13 @@ namespace SafeSave.Engine
                     catch
                     {
                         info.SizeBytes = 0;
+                    }
+                    if (!string.IsNullOrWhiteSpace(projectFileName) &&
+                        !string.Equals(info.ProjectName,
+                            SnapshotNaming.SanitizeProjectName(projectFileName),
+                            StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
                     }
                     list.Add(info);
                 }
@@ -233,6 +246,25 @@ namespace SafeSave.Engine
                 // Space used is informational only.
             }
             return total;
+        }
+
+        /// <summary>Total size of one project's snapshots in a (possibly
+        /// shared) folder - used by Settings space-used (v1.0.12 flat layout).</summary>
+        public long GetProjectSnapshotBytes(string folder, string projectFileName)
+        {
+            try
+            {
+                long total = 0;
+                foreach (SnapshotInfo info in ListSnapshotsInFolder(folder, projectFileName))
+                {
+                    total += Math.Max(0, info.SizeBytes);
+                }
+                return total;
+            }
+            catch
+            {
+                return 0;
+            }
         }
 
         private static void TryDelete(string path)
