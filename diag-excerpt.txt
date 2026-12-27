@@ -1,0 +1,8 @@
+BUILD src\SafeSave\SafeSave.R2023.csproj EXIT=0
+Build succeeded.
+BUILD src\SafeSave\SafeSave.R2025.csproj EXIT=0
+Build succeeded.
+BUILD src\SafeSave\SafeSave.R2026.csproj EXIT=0
+Build succeeded.
+BUILD R2027 EXIT=0
+Build succeeded.
