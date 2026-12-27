@@ -8,9 +8,6 @@
     <AssemblyName>SafeSave</AssemblyName>
     <RootNamespace>SafeSave</RootNamespace>
     <UseWPF>true</UseWPF>
-    <!-- Classic markup pass: no temporary wpftmp assembly. The temp-project
-         type resolution could not see this assembly's own types (MC3050). -->
-    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
     <EnableDefaultItems>false</EnableDefaultItems>
     <!-- Four projects share this folder; keep obj/bin isolated per project. -->
     <BaseIntermediateOutputPath>obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>

@@ -1,7 +1,7 @@
 <Window x:Class="SafeSave.UI.Views.FirstRunWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:res="clr-namespace:SafeSave.Resources;assembly=SafeSave"
+        xmlns:res="clr-namespace:SafeSave.Resources"
         Title="{x:Static res:Strings.FirstRun_Title}"
         Width="480" Height="360" MinWidth="480" MinHeight="360"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"

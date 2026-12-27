@@ -1,7 +1,7 @@
 <Page x:Class="SafeSave.UI.Views.StatusPane"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:res="clr-namespace:SafeSave.Resources;assembly=SafeSave"
+      xmlns:res="clr-namespace:SafeSave.Resources"
       Background="{DynamicResource BackgroundBrush}">
   <Page.Resources>
     <ResourceDictionary>
