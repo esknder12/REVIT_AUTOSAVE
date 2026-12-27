@@ -29,9 +29,9 @@
       <TextBlock Text="{x:Static res:Strings.Settings_LockedNote}" Style="{StaticResource BodyText}" />
     </Border>
 
-    <TabControl Grid.Row="1" Style="{StaticResource MainTabControl}">
+    <TabControl Grid.Row="1">
       <!-- General -->
-      <TabItem Header="{x:Static res:Strings.Settings_General}" Style="{StaticResource MainTabItem}">
+      <TabItem Header="{x:Static res:Strings.Settings_General}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_AutoSaveEnabled}"
@@ -45,13 +45,8 @@
               </Grid.ColumnDefinitions>
               <Slider Grid.Column="0" Minimum="1" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True"
                       Value="{Binding SaveIntervalMinutes}" IsEnabled="{Binding ControlsEnabled}" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Style="{StaticResource SliderValueText}" VerticalAlignment="Center" Margin="12,0,0,0">
-                <TextBlock.Text>
-                  <MultiBinding StringFormat="{}{0} min">
-                    <Binding Path="SaveIntervalMinutes" />
-                  </MultiBinding>
-                </TextBlock.Text>
-              </TextBlock>
+              <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="12,0,0,0"
+                         Text="{Binding SaveIntervalMinutes, StringFormat='{}{0} min'}" />
             </Grid>
             <TextBlock Text="{x:Static res:Strings.Settings_SaveIntervalHelp}" Style="{StaticResource HelpText}" />
 
@@ -71,7 +66,7 @@
       </TabItem>
 
       <!-- Snapshots -->
-      <TabItem Header="{x:Static res:Strings.Settings_Snapshots}" Style="{StaticResource MainTabItem}">
+      <TabItem Header="{x:Static res:Strings.Settings_Snapshots}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SnapshotsEnabled}"
@@ -106,7 +101,7 @@
       </TabItem>
 
       <!-- Team sync -->
-      <TabItem Header="{x:Static res:Strings.Settings_TeamSync}" Style="{StaticResource MainTabItem}">
+      <TabItem Header="{x:Static res:Strings.Settings_TeamSync}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SyncEnabled}"
@@ -150,7 +145,7 @@
       </TabItem>
 
       <!-- Advanced -->
-      <TabItem Header="{x:Static res:Strings.Settings_Advanced}" Style="{StaticResource MainTabItem}">
+      <TabItem Header="{x:Static res:Strings.Settings_Advanced}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
             <TextBlock Text="{x:Static res:Strings.Settings_MinFreeDisk}" Style="{StaticResource FieldLabelText}" />

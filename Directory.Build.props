@@ -4,8 +4,8 @@
     <Company>SafeSave</Company>
     <Product>SafeSave for Revit</Product>
     <Copyright>SafeSave</Copyright>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.9.0</FileVersion>
+    <FileVersion>1.0.10.0</FileVersion>
   </PropertyGroup>
 </Project>
