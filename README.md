@@ -86,6 +86,7 @@ Pure logic lives in `src/SafeSave.Core` (netstandard2.0) and is unit-tested in
 
 ## Documentation
 
+- [Testing](TESTING.md) — one-script build + deploy + acceptance checklist.
 - [User guide](docs/USER-GUIDE.md) — screens, states, settings, troubleshooting.
 - [Architecture](docs/ARCHITECTURE.md) — components, threading model, save flow,
   spec traceability and known limitations.

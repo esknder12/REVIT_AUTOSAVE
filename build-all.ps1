@@ -64,7 +64,7 @@ foreach ($b in $builds) {
 
     Write-Host "`n=== Building Revit $($b.Year) ($($b.Project)) ==="
     $projectPath = Join-Path $root $b.Project
-    & $dotnet build $projectPath -c $Configuration -p:RevitApiDir="$apiDir" --nologo -v minimal
+    & $dotnet build $projectPath -c $Configuration "-p:RevitApiDir=$apiDir" --nologo -v minimal
     if ($LASTEXITCODE -ne 0) { throw "Build failed for Revit $($b.Year)." }
 
     $projectDir = Split-Path $projectPath
