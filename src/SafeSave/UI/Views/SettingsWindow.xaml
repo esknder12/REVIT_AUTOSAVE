@@ -29,25 +29,38 @@
       <TextBlock Text="{x:Static res:Strings.Settings_LockedNote}" Style="{StaticResource BodyText}" />
     </Border>
 
-    <TabControl Grid.Row="1">
-      <!-- General -->
-      <TabItem Header="{x:Static res:Strings.Settings_General}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <!-- v1.0.11: plain buttons + panels instead of TabControl. The
+         TabControl was the only control used exclusively by this window,
+         and showing it crashed Revit natively on the pilot machine
+         (log: crash after view-model created, before first layout). -->
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="150" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Margin="0,0,12,0">
+        <Button Content="{x:Static res:Strings.Settings_General}" Style="{StaticResource BaseButton}"
+                HorizontalAlignment="Stretch" Margin="0,0,0,6" Tag="GeneralPanel" Click="OnTabClick" />
+        <Button Content="{x:Static res:Strings.Settings_Snapshots}" Style="{StaticResource BaseButton}"
+                HorizontalAlignment="Stretch" Margin="0,0,0,6" Tag="SnapshotsPanel" Click="OnTabClick" />
+        <Button Content="{x:Static res:Strings.Settings_TeamSync}" Style="{StaticResource BaseButton}"
+                HorizontalAlignment="Stretch" Margin="0,0,0,6" Tag="TeamSyncPanel" Click="OnTabClick" />
+        <Button Content="{x:Static res:Strings.Settings_Advanced}" Style="{StaticResource BaseButton}"
+                HorizontalAlignment="Stretch" Tag="AdvancedPanel" Click="OnTabClick" />
+      </StackPanel>
+      <Grid Grid.Column="1">
+        <!-- General -->
+        <ScrollViewer x:Name="GeneralPanel" VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_AutoSaveEnabled}"
                       IsChecked="{Binding AutoSaveEnabled}" IsEnabled="{Binding ControlsEnabled}" />
 
             <TextBlock Text="{x:Static res:Strings.Settings_SaveInterval}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <Slider Grid.Column="0" Minimum="1" Maximum="60" TickFrequency="1" IsSnapToTickEnabled="True"
-                      Value="{Binding SaveIntervalMinutes}" IsEnabled="{Binding ControlsEnabled}" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="12,0,0,0"
-                         Text="{Binding SaveIntervalMinutes, StringFormat='{}{0} min'}" />
-            </Grid>
+            <StackPanel Orientation="Horizontal">
+              <TextBox Style="{StaticResource FieldTextBox}" Width="80" HorizontalAlignment="Left"
+                       Text="{Binding SaveIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
+              <TextBlock Text="min" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="8,0,0,0" />
+            </StackPanel>
             <TextBlock Text="{x:Static res:Strings.Settings_SaveIntervalHelp}" Style="{StaticResource HelpText}" />
 
             <TextBlock Text="{x:Static res:Strings.Settings_IdleWait}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
@@ -63,11 +76,8 @@
                       IsChecked="{Binding FirstRunPromptEnabled}" IsEnabled="{Binding ControlsEnabled}" Margin="0,6,0,0" />
           </StackPanel>
         </ScrollViewer>
-      </TabItem>
-
-      <!-- Snapshots -->
-      <TabItem Header="{x:Static res:Strings.Settings_Snapshots}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Snapshots -->
+        <ScrollViewer x:Name="SnapshotsPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SnapshotsEnabled}"
                       IsChecked="{Binding SnapshotsEnabled}" IsEnabled="{Binding ControlsEnabled}" />
@@ -98,11 +108,8 @@
                      Text="{Binding SnapshotSizeLimitGB, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
           </StackPanel>
         </ScrollViewer>
-      </TabItem>
-
-      <!-- Team sync -->
-      <TabItem Header="{x:Static res:Strings.Settings_TeamSync}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Team sync -->
+        <ScrollViewer x:Name="TeamSyncPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
           <StackPanel Margin="16">
             <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SyncEnabled}"
                       IsChecked="{Binding SyncEnabled}" IsEnabled="{Binding ControlsEnabled}" />
@@ -142,11 +149,8 @@
             </Grid>
           </StackPanel>
         </ScrollViewer>
-      </TabItem>
-
-      <!-- Advanced -->
-      <TabItem Header="{x:Static res:Strings.Settings_Advanced}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- Advanced -->
+        <ScrollViewer x:Name="AdvancedPanel" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
           <StackPanel Margin="16">
             <TextBlock Text="{x:Static res:Strings.Settings_MinFreeDisk}" Style="{StaticResource FieldLabelText}" />
             <TextBox Style="{StaticResource FieldTextBox}" Width="160" HorizontalAlignment="Left"
@@ -175,8 +179,8 @@
             </StackPanel>
           </StackPanel>
         </ScrollViewer>
-      </TabItem>
-    </TabControl>
+      </Grid>
+    </Grid>
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="{x:Static res:Strings.Settings_Cancel}" Style="{StaticResource BaseButton}" MinWidth="100"

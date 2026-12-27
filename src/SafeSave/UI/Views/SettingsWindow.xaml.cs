@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Win32;
 using SafeSave.Core.Models;
 using SafeSave.Engine;
@@ -73,6 +74,25 @@ namespace SafeSave.UI.Views
             // Modeless (v1.0.6): DialogResult cannot be set on a non-modal
             // window; Close() is the equivalent.
             Close();
+        }
+
+        private void OnTabClick(object sender, RoutedEventArgs e)
+        {
+            Button button = sender as Button;
+            string targetName = button != null ? button.Tag as string : null;
+
+            GeneralPanel.Visibility = Visibility.Collapsed;
+            SnapshotsPanel.Visibility = Visibility.Collapsed;
+            TeamSyncPanel.Visibility = Visibility.Collapsed;
+            AdvancedPanel.Visibility = Visibility.Collapsed;
+
+            ScrollViewer target = FindName(targetName) as ScrollViewer;
+            if (target != null)
+            {
+                target.Visibility = Visibility.Visible;
+            }
+            _context.Logger.Info("SettingsWindow",
+                "Settings tab shown: " + (targetName ?? "?") + ".");
         }
 
         private void OnCancelClick(object sender, RoutedEventArgs e)
