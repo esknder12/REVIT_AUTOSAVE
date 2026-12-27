@@ -21,7 +21,7 @@ namespace SafeSave.Engine
         {
             if (doc == null || state == null)
             {
-                return GateResult.Skip(SkipReason.NeverSaved);
+                return GateResult.Skipped(SkipReason.NeverSaved);
             }
             if (settings == null)
             {
@@ -32,15 +32,15 @@ namespace SafeSave.Engine
             switch (state.Kind)
             {
                 case ModelKind.FamilyDocument:
-                    return GateResult.Skip(SkipReason.FamilyDocument);
+                    return GateResult.Skipped(SkipReason.FamilyDocument);
                 case ModelKind.Linked:
-                    return GateResult.Skip(SkipReason.Linked);
+                    return GateResult.Skipped(SkipReason.Linked);
                 case ModelKind.UnsavedNew:
-                    return GateResult.Skip(SkipReason.NeverSaved);
+                    return GateResult.Skipped(SkipReason.NeverSaved);
                 case ModelKind.Detached:
-                    return GateResult.Skip(SkipReason.Detached);
+                    return GateResult.Skipped(SkipReason.Detached);
                 case ModelKind.CentralOpenedDirectly:
-                    return GateResult.Skip(SkipReason.CentralOpenedDirectly);
+                    return GateResult.Skipped(SkipReason.CentralOpenedDirectly);
             }
 
             bool readOnly = false;
@@ -48,7 +48,7 @@ namespace SafeSave.Engine
             catch { readOnly = false; }
             if (readOnly)
             {
-                return GateResult.Skip(SkipReason.ReadOnly);
+                return GateResult.Skipped(SkipReason.ReadOnly);
             }
 
             bool isCloud = state.Kind == ModelKind.Cloud || state.Kind == ModelKind.CloudWorkshared;
@@ -57,23 +57,23 @@ namespace SafeSave.Engine
                 long? freeMB = DiskSpace.GetFreeMB(SafePath(doc));
                 if (freeMB.HasValue && freeMB.Value < settings.MinimumFreeDiskMB)
                 {
-                    return GateResult.Skip(SkipReason.DiskFull);
+                    return GateResult.Skipped(SkipReason.DiskFull);
                 }
             }
 
             // ---- Postpone conditions (retry shortly) ----
             if (state.IsSaving || state.IsSyncing)
             {
-                return GateResult.Postpone(PostponeReason.AlreadySaving);
+                return GateResult.Postponed(PostponeReason.AlreadySaving);
             }
             if (busyOtherOperation)
             {
-                return GateResult.Postpone(PostponeReason.BusyOtherOperation);
+                return GateResult.Postponed(PostponeReason.BusyOtherOperation);
             }
 
             if (IsInEditMode(doc))
             {
-                return GateResult.Postpone(PostponeReason.EditModeActive);
+                return GateResult.Postponed(PostponeReason.EditModeActive);
             }
 
             // IsModifiable is false while a transaction / edit scope / modal
@@ -84,7 +84,7 @@ namespace SafeSave.Engine
             catch { modifiable = true; }
             if (!modifiable)
             {
-                return GateResult.Postpone(PostponeReason.TransactionActive);
+                return GateResult.Postponed(PostponeReason.TransactionActive);
             }
 
             return GateResult.Allow();

@@ -19,12 +19,12 @@ namespace SafeSave.Core.Models
             return new GateResult(GateOutcome.Allow, SkipReason.None, PostponeReason.None);
         }
 
-        public static GateResult Postpone(PostponeReason reason)
+        public static GateResult Postponed(PostponeReason reason)
         {
             return new GateResult(GateOutcome.Postpone, SkipReason.None, reason);
         }
 
-        public static GateResult Skip(SkipReason reason)
+        public static GateResult Skipped(SkipReason reason)
         {
             return new GateResult(GateOutcome.Skip, reason, PostponeReason.None);
         }
