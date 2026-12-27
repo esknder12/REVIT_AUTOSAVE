@@ -23,10 +23,19 @@ namespace SafeSave.UI.Views
         {
             _context = context;
             InitializeComponent();
+            // v1.0.7 breadcrumbs: opening this window crashed Revit natively
+            // on the pilot machine; these lines show how far it gets.
+            _context.Logger.Info("SettingsWindow", "Settings XAML loaded.");
+            Loaded += delegate
+            {
+                _context.Logger.Info("SettingsWindow", "Settings window loaded (first layout done).");
+            };
 
             EffectiveSettings initial = context.GetSettingsForActiveOrGlobal();
+            _context.Logger.Info("SettingsWindow", "Settings values loaded.");
             _viewModel = new SettingsViewModel(context, initial);
             DataContext = _viewModel;
+            _context.Logger.Info("SettingsWindow", "Settings view-model created.");
 
             _viewModel.ExportRequested += OnExportRequested;
             _viewModel.ImportRequested += OnImportRequested;

@@ -328,7 +328,10 @@ namespace SafeSave.Engine
         {
             string title = ServiceContext.DisplayTitle(state);
             string reason = ServiceContext.DescribePostpone(gate.Postpone);
-            DateTime retryAt = DateTime.Now.AddSeconds(Math.Max(1, settings.IdleWaitSeconds));
+            // v1.0.7: retry no faster than every 15s while a command stays
+            // active (was every ~6s, flooding the log until the user
+            // finished their command).
+            DateTime retryAt = DateTime.Now.AddSeconds(Math.Max(15, settings.IdleWaitSeconds));
             bool changed = !string.Equals(state.LastGateMessage, reason, StringComparison.Ordinal);
             _context.Tracker.MarkWaiting(state, retryAt, reason);
             if (changed)

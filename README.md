@@ -10,7 +10,7 @@ scratch in C#/WPF against the Revit API, with no third-party runtime dependencie
 
 > Working release name: **SafeSave**. Built for Revit **2023, 2024, 2025, 2026 and 2027**.
 
-**⬇ Download the installer:** [SafeSave-Setup-1.0.6.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.6)
+**⬇ Download the installer:** [SafeSave-Setup-1.0.7.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.7)
 Run it on the PC with Revit installed — it detects your Revit version(s) and installs the matching payload. Then restart Revit: the **SafeSave** tab appears in the ribbon.
 
 ## What it does

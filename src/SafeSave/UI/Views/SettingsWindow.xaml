@@ -34,7 +34,7 @@
       <TabItem Header="{x:Static res:Strings.Settings_General}" Style="{StaticResource MainTabItem}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
-            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{x:Static res:Strings.Settings_AutoSaveEnabled}"
+            <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_AutoSaveEnabled}"
                       IsChecked="{Binding AutoSaveEnabled}" IsEnabled="{Binding ControlsEnabled}" />
 
             <TextBlock Text="{x:Static res:Strings.Settings_SaveInterval}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
@@ -109,7 +109,7 @@
       <TabItem Header="{x:Static res:Strings.Settings_TeamSync}" Style="{StaticResource MainTabItem}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="16">
-            <CheckBox Style="{StaticResource ToggleSwitch}" Content="{x:Static res:Strings.Settings_SyncEnabled}"
+            <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SyncEnabled}"
                       IsChecked="{Binding SyncEnabled}" IsEnabled="{Binding ControlsEnabled}" />
             <TextBlock Text="{x:Static res:Strings.Settings_SyncEnabledHelp}" Style="{StaticResource HelpText}" Margin="0,4,0,0" />
 

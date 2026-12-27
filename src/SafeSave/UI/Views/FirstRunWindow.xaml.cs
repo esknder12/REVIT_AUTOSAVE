@@ -16,7 +16,8 @@ namespace SafeSave.UI.Views
     /// </summary>
     public partial class FirstRunWindow : Window
     {
-        private static readonly int[] IntervalChoices = { 5, 10, 15, 20, 30, 45, 60 };
+        // v1.0.7: choices start at 1 minute (pilot request).
+        private static readonly int[] IntervalChoices = { 1, 2, 5, 10, 15, 20, 30, 45, 60 };
 
         public FirstRunWindow(string projectName, string modelKindLabel, int defaultIntervalMinutes)
         {
@@ -28,7 +29,7 @@ namespace SafeSave.UI.Views
             ProjectText.Text = projectName ?? string.Empty;
             ModelText.Text = modelKindLabel ?? string.Empty;
 
-            int selectedIndex = 1; // 10 minutes (spec default)
+            int selectedIndex = 3; // 10 minutes (spec default)
             for (int i = 0; i < IntervalChoices.Length; i++)
             {
                 IntervalCombo.Items.Add(IntervalChoices[i] + " min");
