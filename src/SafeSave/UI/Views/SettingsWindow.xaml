@@ -6,12 +6,13 @@
         Width="640" Height="520" MinWidth="640" MinHeight="520"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
         Background="{DynamicResource BackgroundBrush}">
-  <!-- v1.0.12 REBUILD: one simple scroll page with only the control types
-       proven in the other SafeSave windows on the pilot machine
-       (TextBlock / TextBox / CheckBox / Button / ComboBox / ScrollViewer).
-       Removed across v1.0.6-v1.0.11 after native crashes during first
-       layout: modal ShowDialog, custom ToggleSwitch, custom tab styles,
-       TabControl, Slider, radio-button group, IsDefault/IsCancel. -->
+  <!-- v1.0.13: shell only. All sections are built in code after the window
+       is shown, one at a time, with log lines naming each section
+       (see SettingsWindow.xaml.cs). Rationale: showing this window -
+       however it was XAML-authored (tabs, buttons+pans, single page) -
+       crashed Revit natively during first layout on the pilot machine,
+       after the constructor completed. Incremental building isolates
+       the fault to a single section/control if it remains. -->
   <Window.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
@@ -34,131 +35,7 @@
     </Border>
 
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="16">
-
-        <!-- General -->
-        <TextBlock Text="{x:Static res:Strings.Settings_General}" Style="{StaticResource TitleText}" Margin="0,0,0,8" />
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_AutoSaveEnabled}"
-                  IsChecked="{Binding AutoSaveEnabled}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_SaveInterval}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <StackPanel Orientation="Horizontal">
-          <TextBox Style="{StaticResource FieldTextBox}" Width="80" HorizontalAlignment="Left"
-                   Text="{Binding SaveIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-          <TextBlock Text="min" Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="8,0,0,0" />
-        </StackPanel>
-        <TextBlock Text="{x:Static res:Strings.Settings_SaveIntervalHelp}" Style="{StaticResource HelpText}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_IdleWait}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="140" HorizontalAlignment="Left"
-                 Text="{Binding IdleWaitSeconds, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-        <TextBlock Text="{x:Static res:Strings.Settings_IdleWaitHelp}" Style="{StaticResource HelpText}" />
-
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_ShowCountdown}"
-                  IsChecked="{Binding ShowCountdown}" IsEnabled="{Binding ControlsEnabled}" Margin="0,20,0,0" />
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_ShowPanelAtStartup}"
-                  IsChecked="{Binding ShowStatusPanelAtStartup}" IsEnabled="{Binding ControlsEnabled}" Margin="0,6,0,0" />
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_FirstRunPrompt}"
-                  IsChecked="{Binding FirstRunPromptEnabled}" IsEnabled="{Binding ControlsEnabled}" Margin="0,6,0,0" />
-
-        <!-- Snapshots -->
-        <TextBlock Text="{x:Static res:Strings.Settings_Snapshots}" Style="{StaticResource TitleText}" Margin="0,24,0,8" />
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SnapshotsEnabled}"
-                  IsChecked="{Binding SnapshotsEnabled}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_SnapshotFolder}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <TextBox Grid.Column="0" Style="{StaticResource FieldTextBox}"
-                   Text="{Binding SnapshotFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-          <Button Grid.Column="1" Content="{x:Static res:Strings.Settings_Browse}" Style="{StaticResource BaseButton}"
-                  Margin="8,0,0,0" Click="OnBrowseSnapshotFolder" IsEnabled="{Binding ControlsEnabled}" />
-        </Grid>
-        <TextBlock Style="{StaticResource HelpText}">
-          <Run Text="{x:Static res:Strings.Settings_SpaceUsed}" />
-          <Run Text=": " FontWeight="SemiBold" />
-          <Run Text="{Binding SpaceUsedText}" FontWeight="SemiBold" />
-        </TextBlock>
-
-        <TextBlock Text="{x:Static res:Strings.Settings_KeepSnapshots}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="140" HorizontalAlignment="Left"
-                 Text="{Binding SnapshotsToKeep, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_SnapshotSizeLimit}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="140" HorizontalAlignment="Left"
-                 Text="{Binding SnapshotSizeLimitGB, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <!-- Team sync -->
-        <TextBlock Text="{x:Static res:Strings.Settings_TeamSync}" Style="{StaticResource TitleText}" Margin="0,24,0,8" />
-        <CheckBox Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Settings_SyncEnabled}"
-                  IsChecked="{Binding SyncEnabled}" IsEnabled="{Binding ControlsEnabled}" />
-        <TextBlock Text="{x:Static res:Strings.Settings_SyncEnabledHelp}" Style="{StaticResource HelpText}" Margin="0,4,0,0" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_SyncInterval}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="140" HorizontalAlignment="Left"
-                 Text="{Binding SyncIntervalMinutes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_CommentTemplate}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}"
-                 Text="{Binding SyncCommentTemplate, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-        <TextBlock Style="{StaticResource HelpText}" Text="Tokens: {user}  {time}  {date}  {datetime}  {project}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_RelinquishLabel}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <ComboBox Width="240" HorizontalAlignment="Left" IsEnabled="{Binding ControlsEnabled}"
-                  SelectedIndex="{Binding RelinquishIndex}">
-          <ComboBoxItem Content="{x:Static res:Strings.Settings_RelinquishKeep}" />
-          <ComboBoxItem Content="{x:Static res:Strings.Settings_RelinquishElements}" />
-          <ComboBoxItem Content="{x:Static res:Strings.Settings_RelinquishAll}" />
-        </ComboBox>
-
-        <Grid Margin="0,20,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <StackPanel Grid.Column="0" Margin="0,0,12,0">
-            <TextBlock Text="{x:Static res:Strings.Settings_SyncJitter}" Style="{StaticResource FieldLabelText}" />
-            <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding SyncJitterMaxSeconds, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-            <TextBlock Text="{x:Static res:Strings.Settings_SyncJitterHelp}" Style="{StaticResource HelpText}" />
-          </StackPanel>
-          <StackPanel Grid.Column="1">
-            <TextBlock Text="{x:Static res:Strings.Settings_SyncRetry}" Style="{StaticResource FieldLabelText}" />
-            <TextBox Style="{StaticResource FieldTextBox}" Text="{Binding SyncRetryMinutes, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-          </StackPanel>
-        </Grid>
-
-        <!-- Advanced -->
-        <TextBlock Text="{x:Static res:Strings.Settings_Advanced}" Style="{StaticResource TitleText}" Margin="0,24,0,8" />
-        <TextBlock Text="{x:Static res:Strings.Settings_MinFreeDisk}" Style="{StaticResource FieldLabelText}" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="160" HorizontalAlignment="Left"
-                 Text="{Binding MinimumFreeDiskMB, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-
-        <TextBlock Text="{x:Static res:Strings.Settings_LogFolder}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <TextBox Grid.Column="0" Style="{StaticResource FieldTextBox}"
-                   Text="{Binding LogFolder, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-          <Button Grid.Column="1" Content="{x:Static res:Strings.Settings_Browse}" Style="{StaticResource BaseButton}"
-                  Margin="8,0,0,0" Click="OnBrowseLogFolder" IsEnabled="{Binding ControlsEnabled}" />
-        </Grid>
-
-        <TextBlock Text="{x:Static res:Strings.Settings_BackupCount}" Style="{StaticResource FieldLabelText}" Margin="0,20,0,4" />
-        <TextBox Style="{StaticResource FieldTextBox}" Width="160" HorizontalAlignment="Left"
-                 Text="{Binding MaximumBackups, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding ControlsEnabled}" />
-        <TextBlock Text="{x:Static res:Strings.Settings_BackupCountHelp}" Style="{StaticResource HelpText}" />
-
-        <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-          <Button Content="{x:Static res:Strings.Settings_Export}" Style="{StaticResource BaseButton}" Command="{Binding ExportCommand}" MinWidth="110" />
-          <Button Content="{x:Static res:Strings.Settings_Import}" Style="{StaticResource BaseButton}" Command="{Binding ImportCommand}" MinWidth="110" Margin="8,0,0,0" />
-        </StackPanel>
-
-      </StackPanel>
+      <StackPanel x:Name="SectionsPanel" Margin="16" />
     </ScrollViewer>
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
