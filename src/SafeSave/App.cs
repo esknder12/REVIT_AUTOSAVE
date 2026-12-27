@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Windows.Media.Imaging;
+using Autodesk.Revit.ApplicationServices;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
@@ -90,7 +91,7 @@ namespace SafeSave
         // ------------------------------------------------------------------
         private void SubscribeEvents(UIControlledApplication application)
         {
-            IControlledApplication controlled = application.ControlledApplication;
+            ControlledApplication controlled = application.ControlledApplication;
             controlled.DocumentOpened += OnDocumentOpened;
             controlled.DocumentCreated += OnDocumentCreated;
             controlled.DocumentClosing += OnDocumentClosing;
@@ -108,7 +109,7 @@ namespace SafeSave
         {
             try
             {
-                IControlledApplication controlled = application.ControlledApplication;
+                ControlledApplication controlled = application.ControlledApplication;
                 controlled.DocumentOpened -= OnDocumentOpened;
                 controlled.DocumentCreated -= OnDocumentCreated;
                 controlled.DocumentClosing -= OnDocumentClosing;
@@ -130,7 +131,7 @@ namespace SafeSave
         {
             Safe(delegate
             {
-                Document doc = e.GetDocument();
+                Document doc = e.Document;
                 Context.RegisterDocument(doc);
                 MaybeShowPaneAtStartup(sender as UIApplication);
             });
@@ -140,19 +141,19 @@ namespace SafeSave
         {
             Safe(delegate
             {
-                Document doc = e.GetDocument();
+                Document doc = e.Document;
                 Context.RegisterDocument(doc);
             });
         }
 
         private void OnDocumentClosing(object sender, DocumentClosingEventArgs e)
         {
-            Safe(delegate { Context.UnregisterDocument(e.GetDocument()); });
+            Safe(delegate { Context.UnregisterDocument(e.Document); });
         }
 
         private void OnDocumentClosed(object sender, DocumentClosedEventArgs e)
         {
-            Safe(delegate { Context.UnregisterDocument(e.GetDocument()); });
+            Safe(delegate { Context.UnregisterDocument(e.Document); });
         }
 
         private void OnDocumentChanged(object sender, DocumentChangedEventArgs e)
@@ -165,18 +166,18 @@ namespace SafeSave
                 {
                     return;
                 }
-                Context.OnDocumentChanged(e.GetDocument());
+                Context.OnDocumentChanged(e.Document);
             });
         }
 
         private void OnDocumentSaved(object sender, DocumentSavedEventArgs e)
         {
-            Safe(delegate { Context.HandleDocumentSaved(e.GetDocument()); });
+            Safe(delegate { Context.HandleDocumentSaved(e.Document); });
         }
 
         private void OnDocumentSynchronized(object sender, DocumentSynchronizedWithCentralEventArgs e)
         {
-            Safe(delegate { Context.HandleDocumentSynchronized(e.GetDocument()); });
+            Safe(delegate { Context.HandleDocumentSynchronized(e.Document); });
         }
 
         private void OnViewActivated(object sender, ViewActivatedEventArgs e)
