@@ -557,8 +557,8 @@ namespace SafeSave.Engine
         {
             try
             {
-                RevitCommandId commandId = RevitCommandId.LookupPostableCommandId(BuiltInCommandId.ID_FILE_SAVEAS);
-                if (commandId != null)
+                RevitCommandId commandId = RevitCommandId.LookupCommandId("ID_FILE_SAVEAS");
+                if (commandId != null && uiApp.CanPostCommand(commandId))
                 {
                     uiApp.PostCommand(commandId);
                 }
