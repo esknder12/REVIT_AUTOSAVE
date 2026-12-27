@@ -1,0 +1,118 @@
+<Page x:Class="SafeSave.UI.Views.StatusPane"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:res="clr-namespace:SafeSave.Resources;assembly=SafeSave"
+      Background="{DynamicResource BackgroundBrush}">
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/SafeSave;component/UI/Themes/DesignSystem.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="16">
+      <!-- Header -->
+      <TextBlock Text="{Binding ProjectTitle}" Style="{StaticResource TitleText}" />
+      <TextBlock Text="{Binding ModelKindLabel}" Style="{StaticResource CaptionText}" Margin="0,2,0,12" />
+
+      <!-- Status block: icon + text, never colour alone. -->
+      <Border Background="{Binding StateTintBrush}" BorderBrush="{StaticResource BorderBrush}"
+              BorderThickness="1" CornerRadius="4" Padding="16">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="44" Height="44" CornerRadius="22" Background="{Binding StateBrush}">
+            <TextBlock Text="{Binding StateGlyph}" Foreground="White" FontSize="22" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding StateHeadline}" Style="{StaticResource TitleText}" />
+            <TextBlock Text="{Binding StateDetail}" Style="{StaticResource BodyText}" Margin="0,2,0,0" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Last activity times -->
+      <Grid Margin="0,16,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static res:Strings.Pane_LastSave}" Style="{StaticResource BodyText}" />
+        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LastSaveText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static res:Strings.Pane_LastSnapshot}" Style="{StaticResource BodyText}" Margin="0,6,0,0" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LastSnapshotText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" Margin="0,6,0,0" />
+
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Visibility="{Binding ShowSyncRows, Converter={StaticResource BooleanToVisibilityConverter}}">
+          <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Pane_LastSync}" Style="{StaticResource BodyText}" />
+            <TextBlock Grid.Column="1" Text="{Binding LastSyncText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" />
+          </Grid>
+          <TextBlock Text="{Binding NextSyncText}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Actions -->
+      <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+        <Button Content="{x:Static res:Strings.Pane_SaveNowButton}" Style="{StaticResource PrimaryButton}"
+                Command="{Binding SaveNowCommand}" MinWidth="110" />
+        <Button Content="{x:Static res:Strings.Pane_RestoreButton}" Style="{StaticResource BaseButton}"
+                Command="{Binding RestoreCommand}" Margin="8,0,0,0" MinWidth="86" />
+      </StackPanel>
+      <Button Content="{x:Static res:Strings.Pane_SyncNowButton}" Style="{StaticResource BaseButton}"
+              Command="{Binding SyncNowCommand}" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="110"
+              Visibility="{Binding ShowSyncButton, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+      <TextBlock Text="{x:Static res:Strings.Pane_ProtectedSinceNote}" Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
+
+      <!-- Recent activity -->
+      <Grid Margin="0,20,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Pane_RecentActivity}"
+                   FontFamily="{StaticResource UiFont}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
+        <Button Grid.Column="1" Content="⚙" Style="{StaticResource QuietButton}" Width="28" Height="24"
+                ToolTip="{x:Static res:Strings.Ribbon_SettingsTooltip}" Command="{Binding OpenSettingsCommand}" />
+      </Grid>
+
+      <TextBlock Text="{x:Static res:Strings.Pane_NoActivityYet}" Style="{StaticResource CaptionText}" Margin="0,8,0,0"
+                 Visibility="{Binding HasNoActivity, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+      <ItemsControl ItemsSource="{Binding ActivityItems}" Margin="0,8,0,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="0,0,0,6">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="38" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="0" Text="{Binding TimeText}" Style="{StaticResource CaptionText}" />
+              <TextBlock Grid.Column="1" Text="{Binding Glyph}" Foreground="{Binding AccentBrush}"
+                         FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding Message}" Style="{StaticResource BodyText}" FontSize="12" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

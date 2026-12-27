@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Revit 2023 + 2024 (.NET Framework 4.8). One net48 build against the 2023 API
+       serves both releases; the installer registers it for 2023 and 2024. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SafeSave</AssemblyName>
+    <RootNamespace>SafeSave</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefineConstants>$(DefineConstants);REVIT2023_API</DefineConstants>
+    <RevitApiDir Condition="'$(RevitApiDir)'==''">C:\Program Files\Autodesk\Revit 2023</RevitApiDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lets `dotnet build` work on machines without the 4.8 targeting pack installed. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+    <ProjectReference Include="..\SafeSave.Core\SafeSave.Core.csproj" />
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitApiDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitApiDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\SafeSave\**\*.cs">
+      <Link>SafeSave\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Compile>
+    <Page Include="..\SafeSave\UI\**\*.xaml">
+      <Link>UI\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Page>
+    <Resource Include="..\SafeSave\Resources\Icons\*.png">
+      <Link>Resources\Icons\%(Filename)%(Extension)</Link>
+    </Resource>
+    <EmbeddedResource Include="..\SafeSave\Resources\Strings.resx">
+      <Link>Resources\Strings.resx</Link>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

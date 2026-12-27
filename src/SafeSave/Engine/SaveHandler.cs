@@ -1,0 +1,597 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using SafeSave.Core.Models;
+using SafeSave.Core.Services;
+using SafeSave.Resources;
+using SafeSave.UI;
+using SafeSave.UI.Views;
+
+namespace SafeSave.Engine
+{
+    /// <summary>
+    /// Runs every Revit API save/sync call (spec: SaveHandler, IExternalEventHandler).
+    /// Background threads only enqueue <see cref="SaveRequest"/>s and raise the
+    /// ExternalEvent; everything in here happens on Revit's UI thread, and every
+    /// path is wrapped so a failure can never take Revit down.
+    ///
+    /// Save flow:
+    ///   resolve document -> refresh classification/settings -> SafetyGate ->
+    ///   (skip: tell why, retry later) / (postpone: "Finish your command to save",
+    ///   retry after the idle wait) / (allow: show the locking Saving window modeless,
+    ///   save [+ sync], always close the window, then snapshot in the background).
+    /// </summary>
+    public class SaveEventHandler : IExternalEventHandler
+    {
+        private readonly ServiceContext _context;
+        private readonly object _queueLock = new object();
+        private readonly Queue<SaveRequest> _queue = new Queue<SaveRequest>();
+
+        public SaveEventHandler(ServiceContext context)
+        {
+            _context = context;
+        }
+
+        public string GetName()
+        {
+            return "SafeSave";
+        }
+
+        public void Enqueue(SaveRequest request)
+        {
+            if (request == null) return;
+            lock (_queueLock)
+            {
+                _queue.Enqueue(request);
+            }
+        }
+
+        public void Execute(UIApplication uiApp)
+        {
+            try
+            {
+                _context.UiApp = uiApp;
+                while (true)
+                {
+                    SaveRequest request;
+                    lock (_queueLock)
+                    {
+                        if (_queue.Count == 0) break;
+                        request = _queue.Dequeue();
+                    }
+                    try
+                    {
+                        Process(uiApp, request);
+                    }
+                    catch (Exception ex)
+                    {
+                        _context.Logger.Error("SaveHandler", "Request " + request.Kind + " failed unexpectedly.", ex);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                try { _context.Logger.Error("SaveHandler", "Execute failed.", ex); }
+                catch { }
+            }
+        }
+
+        private void Process(UIApplication uiApp, SaveRequest request)
+        {
+            DocumentState state = _context.Tracker.FindByKey(request.DocumentKey);
+            if (state == null)
+            {
+                return;
+            }
+            Document doc = ResolveDocument(uiApp, state);
+            if (doc == null)
+            {
+                _context.Tracker.ClearPending(state);
+                return;
+            }
+            state.Document = doc;
+            // Deliberately do not steal "active document" here: an automatic save
+            // of a background project must not move the user's panel away from
+            // the project they are looking at.
+            _context.RefreshDocumentSettings(doc);
+            state = _context.Tracker.FindByKey(request.DocumentKey) ?? state;
+
+            switch (request.Kind)
+            {
+                case SaveRequestKind.FirstRun:
+                    DoFirstRun(state);
+                    break;
+                case SaveRequestKind.ApplyBackupCount:
+                    DoApplyBackupCount(uiApp, state, request.BackupCount);
+                    break;
+                default:
+                    DoSaveOrSync(uiApp, state, request);
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------------
+        private void DoSaveOrSync(UIApplication uiApp, DocumentState state, SaveRequest request)
+        {
+            Document doc = state.Document;
+            EffectiveSettings settings = state.Settings ?? _context.GetSettingsFor(doc);
+            bool manual = request.Kind == SaveRequestKind.ManualSave || request.Force;
+            bool wantsSync = request.Kind == SaveRequestKind.SyncOnly || request.Kind == SaveRequestKind.SaveAndSync;
+            bool wantsSave = request.Kind != SaveRequestKind.SyncOnly;
+            string title = ServiceContext.DisplayTitle(state);
+
+            if (manual && request.Kind == SaveRequestKind.ManualSave && !wantsSync)
+            {
+                if (!IsModified(doc, state))
+                {
+                    _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_NoChanges, title));
+                    _context.Tracker.ClearPending(state);
+                    return;
+                }
+            }
+
+            GateResult gate = _context.Gate.Evaluate(doc, state, settings, _context.Tracker.BusyOtherOperation);
+            if (gate.Outcome == GateOutcome.Skip)
+            {
+                HandleSkip(uiApp, state, gate, manual);
+                return;
+            }
+            if (gate.Outcome == GateOutcome.Postpone)
+            {
+                HandlePostpone(state, gate, settings);
+                return;
+            }
+
+            // Allowed: lock Revit with the Saving window and save at once.
+            bool syncFailed = false;
+            string syncError = null;
+            Exception saveError = null;
+            Stopwatch watch = Stopwatch.StartNew();
+            SavingWindow window = ShowSavingWindow(state, wantsSync && !wantsSave, title);
+
+            _context.Tracker.SetSaving(state, wantsSave);
+            _context.Tracker.SetSyncing(state, wantsSync);
+            try
+            {
+                if (wantsSave)
+                {
+                    DoSave(doc, state);
+                }
+                if (wantsSync)
+                {
+                    try
+                    {
+                        DoSync(uiApp, doc, settings);
+                        _context.Tracker.MarkSynced(state, DateTime.Now);
+                        _context.AddActivity(ActivityKind.Sync,
+                            string.Format(Strings.Activity_Synced, title, DateTime.Now.ToString("HH:mm")));
+                    }
+                    catch (Exception ex)
+                    {
+                        // Server busy/unreachable: the local save stands, retry later,
+                        // no blocking dialog (spec: Server co-working).
+                        syncFailed = true;
+                        syncError = ex.Message;
+                        DateTime retryAt = DateTime.Now.AddMinutes(Math.Max(1, settings.SyncRetryMinutes));
+                        _context.Tracker.MarkSyncFailed(state, retryAt,
+                            string.Format(Strings.State_SyncFailedDetail, retryAt.ToString("HH:mm")));
+                        _context.AddActivity(ActivityKind.SyncFailed,
+                            string.Format(Strings.Activity_SyncFailed, title, retryAt.ToString("HH:mm")));
+                        _context.Logger.Warn("SaveHandler", "Sync failed for " + title + ": " + ex.Message);
+                    }
+                }
+
+                // Only a completed local save clears the dirty flag. A sync-only
+                // request whose sync failed has NOT saved locally (SaveLocalAfter
+                // never ran), so the dirty state must survive for the scheduler.
+                if (wantsSave || !syncFailed)
+                {
+                    _context.Tracker.MarkSaved(state, DateTime.Now);
+                }
+                if (wantsSave && !wantsSync)
+                {
+                    string fmt = request.Kind == SaveRequestKind.ManualSave
+                        ? Strings.Activity_SavedManual
+                        : Strings.Activity_SavedAuto;
+                    _context.AddActivity(ActivityKind.Saved,
+                        string.Format(fmt, title, DateTime.Now.ToString("HH:mm")));
+                }
+                if (manual && wantsSync && !syncFailed && request.Kind == SaveRequestKind.SyncOnly)
+                {
+                    // SyncOnly already logged its Synced activity above.
+                }
+            }
+            catch (Exception ex)
+            {
+                saveError = ex;
+            }
+            finally
+            {
+                watch.Stop();
+                _context.Tracker.SetSaving(state, false);
+                _context.Tracker.SetSyncing(state, false);
+                if (window != null)
+                {
+                    window.Finish();
+                }
+            }
+
+            if (saveError != null)
+            {
+                _context.Tracker.MarkSaveFailed(state, saveError.Message);
+                _context.AddActivity(ActivityKind.Error,
+                    string.Format(Strings.Activity_SaveFailed, title, saveError.Message));
+                _context.Logger.Error("SaveHandler", "Save failed for " + title, saveError);
+                if (manual)
+                {
+                    TaskDialog.Show(Strings.Prompt_WarningTitle,
+                        string.Format(Strings.Activity_SaveFailed, title, saveError.Message));
+                }
+                return;
+            }
+
+            if (watch.Elapsed.TotalSeconds >= 30)
+            {
+                _context.AddActivity(ActivityKind.Info,
+                    string.Format(Strings.Activity_SlowSave, title, watch.Elapsed.ToString(@"mm\:ss")));
+            }
+
+            // Snapshot in the background after the window has released Revit.
+            // (Skipped only when a sync-only attempt failed before any local save.)
+            if (wantsSave || !syncFailed)
+            {
+                SnapshotKind snapshotKind = request.Kind == SaveRequestKind.ManualSave
+                    ? SnapshotKind.ManualSave
+                    : (wantsSync ? SnapshotKind.Sync : SnapshotKind.AutoSave);
+                TakeSnapshotAsync(state, snapshotKind);
+            }
+            _context.Logger.Info("SaveHandler",
+                "Saved " + title + " in " + watch.Elapsed.TotalSeconds.ToString("0.0") + "s" +
+                (syncFailed ? " (sync failed: " + syncError + ")" : string.Empty));
+        }
+
+        private void HandleSkip(UIApplication uiApp, DocumentState state, GateResult gate, bool manual)
+        {
+            string title = ServiceContext.DisplayTitle(state);
+            string reason = ServiceContext.DescribeSkip(gate.Skip);
+            // Do not re-alert every second: retry the gate after a few minutes.
+            _context.Tracker.MarkSkipped(state, DateTime.Now.AddMinutes(5), reason);
+            _context.AddActivity(ActivityKind.Skipped, string.Format(Strings.Activity_Skipped, title, reason));
+            _context.Logger.Warn("SaveHandler", "Skipped " + title + ": " + reason);
+
+            if (gate.Skip == SkipReason.NeverSaved)
+            {
+                _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_FirstSaveNeeded, title));
+                if (manual)
+                {
+                    TaskDialog.Show(Strings.Error_SaveAsNeededTitle, Strings.Error_SaveAsNeeded);
+                    TryPostSaveAs(uiApp);
+                }
+            }
+            else if (gate.Skip == SkipReason.CentralOpenedDirectly && !state.CentralDirectWarned)
+            {
+                state.CentralDirectWarned = true;
+                if (manual || true)
+                {
+                    TaskDialog.Show(Strings.Error_CentralDirectTitle, Strings.Error_CentralDirect);
+                }
+            }
+            else if (manual && gate.Skip == SkipReason.DiskFull)
+            {
+                TaskDialog.Show(Strings.Prompt_WarningTitle, Strings.Error_DiskFull);
+            }
+        }
+
+        private void HandlePostpone(DocumentState state, GateResult gate, EffectiveSettings settings)
+        {
+            string title = ServiceContext.DisplayTitle(state);
+            string reason = ServiceContext.DescribePostpone(gate.Postpone);
+            DateTime retryAt = DateTime.Now.AddSeconds(Math.Max(1, settings.IdleWaitSeconds));
+            bool changed = !string.Equals(state.LastGateMessage, reason, StringComparison.Ordinal);
+            _context.Tracker.MarkWaiting(state, retryAt, reason);
+            if (changed)
+            {
+                _context.AddActivity(ActivityKind.Waiting, string.Format(Strings.Activity_Waiting, title, reason));
+                _context.Logger.Info("SaveHandler", "Postponed save of " + title + ": " + reason);
+            }
+        }
+
+        private void DoSave(Document doc, DocumentState state)
+        {
+            if (state.IsCloud)
+            {
+                // Cloud models have their own save path (spec: cloud is P2, tested separately).
+                doc.SaveCloudModel();
+            }
+            else
+            {
+                doc.Save();
+            }
+        }
+
+        private void DoSync(UIApplication uiApp, Document doc, EffectiveSettings settings)
+        {
+            if (!doc.IsWorkshared && !doc.IsModelInCloud)
+            {
+                throw new InvalidOperationException("Document is not workshared.");
+            }
+
+            string user = Environment.UserName;
+            try { user = uiApp.Application.Username ?? user; }
+            catch { }
+            string title = SafeTitle(doc);
+            string comment = CommentTemplate.Format(settings.SyncCommentTemplate, user, title, DateTime.Now);
+
+            // Fail fast when central is locked instead of blocking Revit:
+            // the scheduler retries at SyncRetryMinutes without any dialog.
+            TransactWithCentralOptions transact = new TransactWithCentralOptions();
+            transact.SetLockCallback(new CentralLockCallback());
+
+            SynchronizeWithCentralOptions sync = new SynchronizeWithCentralOptions();
+            sync.Comment = comment;
+            sync.SaveLocalAfter = false; // the local copy was just saved by DoSave / saves after sync
+
+            switch (settings.Relinquish)
+            {
+                case RelinquishChoice.RelinquishEverything:
+                    sync.SetRelinquishOptions(new RelinquishOptions(true));
+                    break;
+                case RelinquishChoice.RelinquishElementsOnly:
+                    RelinquishOptions relinquish = new RelinquishOptions(true);
+                    relinquish.UserWorksets = false; // keep worksets, relinquish elements
+                    sync.SetRelinquishOptions(relinquish);
+                    break;
+                default:
+                    sync.SetRelinquishOptions(new RelinquishOptions(false)); // keep everything (default)
+                    break;
+            }
+
+            doc.SynchronizeWithCentral(transact, sync);
+        }
+
+        private void TakeSnapshotAsync(DocumentState state, SnapshotKind kind)
+        {
+            EffectiveSettings settings = state.Settings;
+            string source = SafePath(state.Document);
+            string projectFile = string.IsNullOrWhiteSpace(source)
+                ? ServiceContext.DisplayTitle(state)
+                : Path.GetFileName(source);
+            if (state.IsCloud || string.IsNullOrWhiteSpace(source))
+            {
+                return;
+            }
+            DocumentState captured = state;
+            _context.Snapshots.CopyAfterSaveAsync(source, projectFile, kind, settings)
+                .ContinueWith(delegate(System.Threading.Tasks.Task<SnapshotResult> task)
+                {
+                    try
+                    {
+                        SnapshotResult result = task.Result;
+                        if (result != null && result.Success)
+                        {
+                            _context.Tracker.MarkSnapshotDone(captured, DateTime.Now);
+                            _context.AddActivity(ActivityKind.Snapshot,
+                                string.Format(Strings.Activity_Snapshot,
+                                    ServiceContext.DisplayTitle(captured),
+                                    SnapshotNaming.FormatBytes(result.SizeBytes)));
+                            _context.Logger.Info("SnapshotService", "Snapshot saved: " + result.SnapshotPath);
+                        }
+                        else if (result != null && !result.Skipped)
+                        {
+                            _context.AddActivity(ActivityKind.Error,
+                                string.Format(Strings.Activity_SnapshotFailed,
+                                    ServiceContext.DisplayTitle(captured), result.Error ?? string.Empty));
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _context.Logger.Warn("SnapshotService", "Snapshot continuation failed: " + ex.Message);
+                    }
+                });
+        }
+
+        // ------------------------------------------------------------------
+        private void DoFirstRun(DocumentState state)
+        {
+            Document doc = state.Document;
+            if (doc == null) return;
+            string path = SafePath(doc);
+            string title = SafeTitle(doc);
+            ProjectSettingsFile pf = _context.Settings.GetProjectSettings(path, title, true);
+            if (pf == null || pf.FirstRunDecided)
+            {
+                state.FirstRunQueued = false;
+                return;
+            }
+
+            EffectiveSettings settings = state.Settings ?? _context.GetSettingsFor(doc);
+            FirstRunWindow window = new FirstRunWindow(
+                title,
+                ServiceContext.DescribeModelKind(state.Kind),
+                settings.SaveIntervalMinutes);
+
+            bool? result = RevitWindowHelper.ShowDialog(window);
+            state.FirstRunQueued = false;
+
+            if (result.HasValue && result.Value)
+            {
+                if (pf.Values == null) pf.Values = new SettingsLayer();
+                pf.Values.AutoSaveEnabled = true;
+                pf.FirstRunDecided = true;
+                _context.Settings.SaveProjectSettingsFor(path, title, pf);
+
+                // The chosen interval becomes the user default (see SettingsStore layers).
+                SettingsLayer user = _context.Settings.User;
+                user.SaveIntervalMinutes = window.SelectedIntervalMinutes;
+                _context.Settings.SaveUser(user);
+
+                _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_ToggledOn, title));
+            }
+            else if (window.WasNotNow)
+            {
+                if (pf.Values == null) pf.Values = new SettingsLayer();
+                pf.Values.AutoSaveEnabled = false;
+                pf.FirstRunDecided = true;
+                _context.Settings.SaveProjectSettingsFor(path, title, pf);
+                _context.AddActivity(ActivityKind.Info, string.Format(Strings.Activity_ToggledOff, title));
+            }
+            // Esc (null): no decision recorded; the prompt may appear next open.
+
+            _context.RefreshDocumentSettings(doc);
+        }
+
+        private void DoApplyBackupCount(UIApplication uiApp, DocumentState state, int backupCount)
+        {
+            Document doc = state.Document;
+            if (doc == null || backupCount <= 0) return;
+            string title = ServiceContext.DisplayTitle(state);
+
+            if (state.Kind == ModelKind.Cloud || state.Kind == ModelKind.CloudWorkshared ||
+                state.Kind == ModelKind.FamilyDocument || state.Kind == ModelKind.Linked)
+            {
+                _context.AddActivity(ActivityKind.Skipped,
+                    string.Format(Strings.Activity_Skipped, title, ServiceContext.DescribeSkip(SkipReason.CloudSnapshotOnly)));
+                return;
+            }
+            if (state.Kind == ModelKind.CentralLocalCopy || state.Kind == ModelKind.CentralOpenedDirectly)
+            {
+                TaskDialog.Show(Strings.Error_BackupCountTitle, Strings.Error_BackupCountCentral);
+                return;
+            }
+
+            TaskDialog dialog = new TaskDialog(Strings.Error_BackupCountTitle);
+            dialog.MainInstruction = string.Format(Strings.Error_BackupCountMessage, backupCount);
+            dialog.CommonButtons = TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No;
+            dialog.DefaultButton = TaskDialogResult.No;
+            if (dialog.Show() != TaskDialogResult.Yes)
+            {
+                return;
+            }
+
+            SavingWindow window = ShowSavingWindow(state, false, title);
+            _context.Tracker.SetSaving(state, true);
+            try
+            {
+                // Snapshot first so this one-off Save As can never lose the current state.
+                EffectiveSettings settings = state.Settings ?? _context.GetSettingsFor(doc);
+                string source = SafePath(doc);
+                if (!string.IsNullOrWhiteSpace(source) && File.Exists(source))
+                {
+                    _context.Snapshots.CopyAfterSave(source, Path.GetFileName(source), SnapshotKind.ManualSave, settings);
+                }
+
+                SaveAsOptions options = new SaveAsOptions();
+                options.OverwriteExistingFile = true;
+                options.MaximumBackups = backupCount;
+                ModelPath modelPath = ModelPathUtils.ConvertUserVisiblePathToModelPath(source);
+                doc.SaveAs(modelPath, options);
+
+                _context.Tracker.MarkSaved(state, DateTime.Now);
+                _context.AddActivity(ActivityKind.Saved,
+                    string.Format(Strings.Activity_SavedManual, title, DateTime.Now.ToString("HH:mm")));
+                _context.Logger.Info("SaveHandler", "Applied MaximumBackups=" + backupCount + " to " + title);
+            }
+            catch (Exception ex)
+            {
+                _context.Logger.Error("SaveHandler", "Applying backup count failed for " + title, ex);
+                _context.AddActivity(ActivityKind.Error,
+                    string.Format(Strings.Activity_SaveFailed, title, ex.Message));
+                TaskDialog.Show(Strings.Prompt_WarningTitle,
+                    string.Format(Strings.Activity_SaveFailed, title, ex.Message));
+            }
+            finally
+            {
+                _context.Tracker.SetSaving(state, false);
+                if (window != null) window.Finish();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        private SavingWindow ShowSavingWindow(DocumentState state, bool syncOnly, string title)
+        {
+            try
+            {
+                string windowTitle = syncOnly ? Strings.Saving_SyncTitle : Strings.Saving_Title;
+                string body = string.Format(syncOnly ? Strings.Saving_SyncText : Strings.Saving_Text, title);
+                SavingWindow window = new SavingWindow(windowTitle, body);
+                RevitWindowHelper.SetOwner(window);
+                window.ShowAndPump();
+                return window;
+            }
+            catch (Exception ex)
+            {
+                _context.Logger.Warn("SaveHandler", "Saving window failed: " + ex.Message);
+                return null;
+            }
+        }
+
+        private Document ResolveDocument(UIApplication uiApp, DocumentState state)
+        {
+            try
+            {
+                foreach (Document open in uiApp.Application.Documents)
+                {
+                    if (object.ReferenceEquals(open, state.Document))
+                    {
+                        return open;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private static bool IsModified(Document doc, DocumentState state)
+        {
+            try { return doc.IsModified; }
+            catch { return state != null && state.IsDirty; }
+        }
+
+        private void TryPostSaveAs(UIApplication uiApp)
+        {
+            try
+            {
+                RevitCommandId commandId = RevitCommandId.LookupPostableCommandId(BuiltInCommandId.ID_FILE_SAVEAS);
+                if (commandId != null)
+                {
+                    uiApp.PostCommand(commandId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _context.Logger.Warn("SaveHandler", "Could not post Save As: " + ex.Message);
+            }
+        }
+
+        private static string SafePath(Document doc)
+        {
+            try { return doc.PathName ?? string.Empty; }
+            catch { return string.Empty; }
+        }
+
+        private static string SafeTitle(Document doc)
+        {
+            try { return doc.Title ?? string.Empty; }
+            catch { return string.Empty; }
+        }
+
+        /// <summary>Give up immediately when central is locked; the scheduler retries later.</summary>
+        private class CentralLockCallback : ICentralLockedCallback
+        {
+            public bool ShouldWaitForLockAvailability()
+            {
+                return false;
+            }
+
+            public bool ShouldRetryAfterLongWait()
+            {
+                return false;
+            }
+        }
+    }
+}

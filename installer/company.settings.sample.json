@@ -1,0 +1,13 @@
+{
+  "Locked": true,
+  "Values": {
+    "AutoSaveEnabled": true,
+    "SaveIntervalMinutes": 10,
+    "SnapshotsToKeep": 10,
+    "SnapshotSizeLimitGB": 10.0,
+    "SyncEnabled": false,
+    "SyncIntervalMinutes": 30,
+    "MinimumFreeDiskMB": 512,
+    "MaximumBackups": 3
+  }
+}

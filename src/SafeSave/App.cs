@@ -1,0 +1,438 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Windows.Media.Imaging;
+using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using SafeSave.Commands;
+using SafeSave.Engine;
+using SafeSave.Resources;
+using SafeSave.UI.Views;
+
+namespace SafeSave
+{
+    /// <summary>
+    /// Add-in entry point (spec: App, IExternalApplication). Builds the SafeSave
+    /// ribbon tab, registers the dockable status pane and subscribes to the
+    /// controlled-application events that drive the DocumentTracker.
+    ///
+    /// Every handler catches all exceptions: a failure here must never take
+    /// Revit down.
+    /// </summary>
+    public class App : IExternalApplication
+    {
+        /// <summary>Fixed pane identity (must never change between releases).</summary>
+        public static readonly Guid StatusPaneGuid = new Guid("9F3C2A7E-4B1D-4E8A-9C2F-5A6B7C8D9E0F");
+
+        public static DockablePaneId StatusPaneId
+        {
+            get { return new DockablePaneId(StatusPaneGuid); }
+        }
+
+        public static ServiceContext Context { get; private set; }
+
+        private bool _paneShownAtStartup;
+        private UIControlledApplication _controlledApplication;
+
+        public Result OnStartup(UIControlledApplication application)
+        {
+            RegisterAssemblyResolveFirst();
+
+            try
+            {
+                _controlledApplication = application;
+                Context = new ServiceContext();
+                Context.Logger.Info("App", "SafeSave starting (licence gate: " +
+                    SafeSave.Licensing.LicenseGate.IsLicensed() + ", edition " +
+                    SafeSave.Licensing.LicenseGate.Edition + ").");
+
+                SubscribeEvents(application);
+                RegisterDockablePane(application);
+                CreateRibbon(application);
+
+                Context.Start();
+                return Result.Succeeded;
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    if (Context != null)
+                    {
+                        Context.Logger.Error("App", "Startup failed.", ex);
+                    }
+                }
+                catch
+                {
+                }
+                return Result.Failed;
+            }
+        }
+
+        public Result OnShutdown(UIControlledApplication application)
+        {
+            try
+            {
+                UnsubscribeEvents(application);
+                if (Context != null)
+                {
+                    Context.Shutdown();
+                }
+            }
+            catch
+            {
+            }
+            return Result.Succeeded;
+        }
+
+        // ------------------------------------------------------------------
+        private void SubscribeEvents(UIControlledApplication application)
+        {
+            IControlledApplication controlled = application.ControlledApplication;
+            controlled.DocumentOpened += OnDocumentOpened;
+            controlled.DocumentCreated += OnDocumentCreated;
+            controlled.DocumentClosing += OnDocumentClosing;
+            controlled.DocumentClosed += OnDocumentClosed;
+            controlled.DocumentChanged += OnDocumentChanged;
+            controlled.DocumentSaved += OnDocumentSaved;
+            controlled.DocumentSynchronizedWithCentral += OnDocumentSynchronized;
+            controlled.DocumentPrintingStarted += OnPrintingStarted;
+            controlled.DocumentPrintingCancelled += OnPrintingCancelled;
+            controlled.DocumentPrintingCompleted += OnPrintingCompleted;
+            controlled.DocumentExporting += OnExportingStarted;
+            controlled.DocumentExported += OnExported;
+
+            application.ViewActivated += OnViewActivated;
+        }
+
+        private void UnsubscribeEvents(UIControlledApplication application)
+        {
+            try
+            {
+                IControlledApplication controlled = application.ControlledApplication;
+                controlled.DocumentOpened -= OnDocumentOpened;
+                controlled.DocumentCreated -= OnDocumentCreated;
+                controlled.DocumentClosing -= OnDocumentClosing;
+                controlled.DocumentClosed -= OnDocumentClosed;
+                controlled.DocumentChanged -= OnDocumentChanged;
+                controlled.DocumentSaved -= OnDocumentSaved;
+                controlled.DocumentSynchronizedWithCentral -= OnDocumentSynchronized;
+                controlled.DocumentPrintingStarted -= OnPrintingStarted;
+                controlled.DocumentPrintingCancelled -= OnPrintingCancelled;
+                controlled.DocumentPrintingCompleted -= OnPrintingCompleted;
+                controlled.DocumentExporting -= OnExportingStarted;
+                controlled.DocumentExported -= OnExported;
+
+                application.ViewActivated -= OnViewActivated;
+            }
+            catch
+            {
+            }
+        }
+
+        private void OnDocumentOpened(object sender, DocumentOpenedEventArgs e)
+        {
+            Safe(delegate
+            {
+                Document doc = e.GetDocument();
+                Context.RegisterDocument(doc);
+                MaybeShowPaneAtStartup(sender as UIApplication);
+            });
+        }
+
+        private void OnDocumentCreated(object sender, DocumentCreatedEventArgs e)
+        {
+            Safe(delegate
+            {
+                Document doc = e.GetDocument();
+                Context.RegisterDocument(doc);
+            });
+        }
+
+        private void OnDocumentClosing(object sender, DocumentClosingEventArgs e)
+        {
+            Safe(delegate { Context.UnregisterDocument(e.GetDocument()); });
+        }
+
+        private void OnDocumentClosed(object sender, DocumentClosedEventArgs e)
+        {
+            Safe(delegate { Context.UnregisterDocument(e.GetDocument()); });
+        }
+
+        private void OnDocumentChanged(object sender, DocumentChangedEventArgs e)
+        {
+            Safe(delegate
+            {
+                if (e.GetAddedElementIds().Count == 0 &&
+                    e.GetModifiedElementIds().Count == 0 &&
+                    e.GetDeletedElementIds().Count == 0)
+                {
+                    return;
+                }
+                Context.OnDocumentChanged(e.GetDocument());
+            });
+        }
+
+        private void OnDocumentSaved(object sender, DocumentSavedEventArgs e)
+        {
+            Safe(delegate { Context.HandleDocumentSaved(e.GetDocument()); });
+        }
+
+        private void OnDocumentSynchronized(object sender, DocumentSynchronizedWithCentralEventArgs e)
+        {
+            Safe(delegate { Context.HandleDocumentSynchronized(e.GetDocument()); });
+        }
+
+        private void OnViewActivated(object sender, ViewActivatedEventArgs e)
+        {
+            Safe(delegate
+            {
+                UIApplication uiApp = sender as UIApplication;
+                if (uiApp != null)
+                {
+                    Context.UiApp = uiApp;
+                }
+                if (e.Document != null)
+                {
+                    Context.SetActiveDocument(e.Document);
+                }
+                MaybeShowPaneAtStartup(uiApp);
+            });
+        }
+
+        private void OnPrintingStarted(object sender, DocumentPrintingStartedEventArgs e)
+        {
+            Safe(delegate { Context.Tracker.SetBusyOtherOperation(true); });
+        }
+
+        private void OnExportingStarted(object sender, DocumentExportingEventArgs e)
+        {
+            Safe(delegate { Context.Tracker.SetBusyOtherOperation(true); });
+        }
+
+        private void OnPrintingCancelled(object sender, DocumentPrintingCancelledEventArgs e)
+        {
+            Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
+        }
+
+        private void OnPrintingCompleted(object sender, DocumentPrintingCompletedEventArgs e)
+        {
+            Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
+        }
+
+        private void OnExported(object sender, DocumentExportedEventArgs e)
+        {
+            Safe(delegate { Context.Tracker.SetBusyOtherOperation(false); });
+        }
+
+        // ------------------------------------------------------------------
+        private void RegisterDockablePane(UIControlledApplication application)
+        {
+            if (DockablePane.PaneIsRegistered(StatusPaneId))
+            {
+                return;
+            }
+            StatusPane pane = new StatusPane(Context);
+            application.RegisterDockablePane(StatusPaneId, Strings.Ribbon_Tab, pane);
+        }
+
+        private void MaybeShowPaneAtStartup(UIApplication uiApp)
+        {
+            if (_paneShownAtStartup || uiApp == null) return;
+            try
+            {
+                if (!Context.GetSettingsForActiveOrGlobal().ShowStatusPanelAtStartup)
+                {
+                    _paneShownAtStartup = true;
+                    return;
+                }
+                DockablePane pane = uiApp.GetDockablePane(StatusPaneId);
+                if (pane != null && !pane.IsShown())
+                {
+                    pane.Show();
+                }
+                _paneShownAtStartup = true;
+            }
+            catch (Exception ex)
+            {
+                Context.Logger.Warn("App", "Could not show status pane: " + ex.Message);
+            }
+        }
+
+        public static void ShowOrTogglePane(UIApplication uiApp)
+        {
+            if (uiApp == null) return;
+            try
+            {
+                DockablePane pane = uiApp.GetDockablePane(StatusPaneId);
+                if (pane == null) return;
+                if (pane.IsShown())
+                {
+                    pane.Hide();
+                }
+                else
+                {
+                    pane.Show();
+                }
+            }
+            catch (Exception ex)
+            {
+                if (Context != null)
+                {
+                    Context.Logger.Warn("App", "Could not toggle status pane: " + ex.Message);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        private void CreateRibbon(UIControlledApplication application)
+        {
+            string tabName = Strings.Ribbon_Tab;
+            try
+            {
+                application.CreateRibbonTab(tabName);
+            }
+            catch (ArgumentException)
+            {
+                // Tab already exists (e.g. partial reload); reuse it.
+            }
+
+            RibbonPanel panel = application.CreateRibbonPanel(tabName, Strings.Ribbon_Tab);
+            string assemblyPath = Assembly.GetExecutingAssembly().Location;
+
+            // Auto-save toggle (main button) with the status panel on its drop-down,
+            // keeping the five-button tab from the specification.
+            PushButtonData toggleData = new PushButtonData(
+                "SafeSaveToggle", Strings.Ribbon_Toggle, assemblyPath,
+                typeof(ToggleAutoSaveCommand).FullName);
+            SetButtonImages(toggleData, "toggle");
+            toggleData.ToolTip = Strings.Ribbon_ToggleTooltip;
+
+            SplitButtonData splitData = new SplitButtonData(
+                "SafeSaveToggleSplit", Strings.Ribbon_Toggle, assemblyPath,
+                typeof(ToggleAutoSaveCommand).FullName);
+            SplitButton split = panel.AddItem(splitData) as SplitButton;
+            if (split != null)
+            {
+                PushButtonData statusData = new PushButtonData(
+                    "SafeSaveStatusPanel", Strings.Ribbon_StatusPanel, assemblyPath,
+                    typeof(ShowStatusPanelCommand).FullName);
+                SetButtonImages(statusData, "status");
+                statusData.ToolTip = Strings.Ribbon_StatusPanelTooltip;
+                split.AddPushButton(statusData);
+            }
+
+            AddButton(panel, "SafeSaveSaveNow", Strings.Ribbon_SaveNow, Strings.Ribbon_SaveNowTooltip,
+                "save", typeof(SaveNowCommand).FullName, assemblyPath);
+            AddButton(panel, "SafeSaveRestore", Strings.Ribbon_Restore, Strings.Ribbon_RestoreTooltip,
+                "restore", typeof(RestoreCommand).FullName, assemblyPath);
+            AddButton(panel, "SafeSaveCleanBackups", Strings.Ribbon_CleanBackups, Strings.Ribbon_CleanBackupsTooltip,
+                "cleanup", typeof(CleanBackupsCommand).FullName, assemblyPath);
+            AddButton(panel, "SafeSaveSettings", Strings.Ribbon_Settings, Strings.Ribbon_SettingsTooltip,
+                "settings", typeof(SettingsCommand).FullName, assemblyPath);
+        }
+
+        private static void AddButton(RibbonPanel panel, string name, string text, string toolTip,
+            string icon, string className, string assemblyPath)
+        {
+            PushButtonData data = new PushButtonData(name, text, assemblyPath, className);
+            SetButtonImages(data, icon);
+            data.ToolTip = toolTip;
+            panel.AddItem(data);
+        }
+
+        private static void SetButtonImages(PushButtonData data, string iconName)
+        {
+            try
+            {
+                data.LargeImage = LoadIcon(iconName, 32);
+                data.Image = LoadIcon(iconName, 16);
+            }
+            catch
+            {
+                // Text-only buttons are acceptable if an icon fails to load.
+            }
+        }
+
+        private static BitmapImage LoadIcon(string iconName, int size)
+        {
+            Uri uri = new Uri(
+                "pack://application:,,,/SafeSave;component/Resources/Icons/" + iconName + size + ".png",
+                UriKind.Absolute);
+            BitmapImage image = new BitmapImage(uri);
+            image.Freeze();
+            return image;
+        }
+
+        // ------------------------------------------------------------------
+        /// <summary>
+        /// SafeSave.Core.dll sits next to SafeSave.dll. Registering the resolver
+        /// as the very first startup statement lets the add-in find it on every
+        /// runtime (LoadFrom probing on .NET Framework, default context on .NET).
+        /// </summary>
+        private static void RegisterAssemblyResolveFirst()
+        {
+#if NETFRAMEWORK
+            AppDomain.CurrentDomain.AssemblyResolve += OnAssemblyResolve;
+#else
+            System.Runtime.Loader.AssemblyLoadContext.Default.Resolving += OnAssemblyResolving;
+#endif
+        }
+
+#if NETFRAMEWORK
+        private static Assembly OnAssemblyResolve(object sender, ResolveEventArgs args)
+        {
+            return LoadSibling(args.Name);
+        }
+#else
+        private static Assembly OnAssemblyResolving(
+            System.Runtime.Loader.AssemblyLoadContext context, AssemblyName name)
+        {
+            return LoadSibling(name.FullName);
+        }
+#endif
+
+        private static Assembly LoadSibling(string requestedName)
+        {
+            try
+            {
+                string shortName = new AssemblyName(requestedName).Name;
+                if (!string.Equals(shortName, "SafeSave.Core", StringComparison.OrdinalIgnoreCase))
+                {
+                    return null;
+                }
+                string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+                string candidate = Path.Combine(dir, "SafeSave.Core.dll");
+                if (File.Exists(candidate))
+                {
+                    return Assembly.LoadFrom(candidate);
+                }
+            }
+            catch
+            {
+            }
+            return null;
+        }
+
+        private void Safe(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    if (Context != null)
+                    {
+                        Context.Logger.Error("App", "Event handler failed.", ex);
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
+    }
+}

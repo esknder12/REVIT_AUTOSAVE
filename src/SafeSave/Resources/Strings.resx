@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute name="xml:space" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Ribbon -->
+  <data name="Ribbon_Tab" xml:space="preserve"><value>SafeSave</value></data>
+  <data name="Ribbon_Toggle" xml:space="preserve"><value>Auto-save</value></data>
+  <data name="Ribbon_ToggleTooltip" xml:space="preserve"><value>Turn auto-save on or off for this project</value></data>
+  <data name="Ribbon_SaveNow" xml:space="preserve"><value>Save now</value></data>
+  <data name="Ribbon_SaveNowTooltip" xml:space="preserve"><value>Save this project now and reset the auto-save timer</value></data>
+  <data name="Ribbon_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Ribbon_RestoreTooltip" xml:space="preserve"><value>Open a snapshot copy. Your original file is never changed.</value></data>
+  <data name="Ribbon_CleanBackups" xml:space="preserve"><value>Clean backups</value></data>
+  <data name="Ribbon_CleanBackupsTooltip" xml:space="preserve"><value>Preview Revit backup files, then move old ones to the Recycle Bin</value></data>
+  <data name="Ribbon_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Ribbon_SettingsTooltip" xml:space="preserve"><value>SafeSave settings</value></data>
+  <data name="Ribbon_StatusPanel" xml:space="preserve"><value>Status panel</value></data>
+  <data name="Ribbon_StatusPanelTooltip" xml:space="preserve"><value>Show or hide the SafeSave status panel</value></data>
+
+  <!-- Model kinds -->
+  <data name="Model_Local" xml:space="preserve"><value>Local project</value></data>
+  <data name="Model_CentralLocalCopy" xml:space="preserve"><value>Central model (local copy)</value></data>
+  <data name="Model_CentralDirect" xml:space="preserve"><value>Central model opened directly</value></data>
+  <data name="Model_Cloud" xml:space="preserve"><value>Cloud project</value></data>
+  <data name="Model_CloudWorkshared" xml:space="preserve"><value>Cloud workshared model</value></data>
+  <data name="Model_Linked" xml:space="preserve"><value>Linked file</value></data>
+  <data name="Model_Family" xml:space="preserve"><value>Family document</value></data>
+  <data name="Model_Detached" xml:space="preserve"><value>Detached model</value></data>
+  <data name="Model_Unsaved" xml:space="preserve"><value>New project (not saved yet)</value></data>
+  <data name="Model_None" xml:space="preserve"><value>No project open</value></data>
+
+  <!-- Protection states -->
+  <data name="State_Protected" xml:space="preserve"><value>Protected</value></data>
+  <data name="State_Waiting" xml:space="preserve"><value>Waiting to save</value></data>
+  <data name="State_Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="State_Syncing" xml:space="preserve"><value>Syncing…</value></data>
+  <data name="State_NeedsFirstSave" xml:space="preserve"><value>Needs first save</value></data>
+  <data name="State_SyncFailed" xml:space="preserve"><value>Sync failed</value></data>
+  <data name="State_SaveFailed" xml:space="preserve"><value>Save failed</value></data>
+  <data name="State_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="State_NextSaveIn" xml:space="preserve"><value>Next save in {0}</value></data>
+  <data name="State_NextSyncIn" xml:space="preserve"><value>Next sync in {0}</value></data>
+  <data name="State_AllSaved" xml:space="preserve"><value>All changes saved</value></data>
+  <data name="State_WaitingDetail" xml:space="preserve"><value>Finish your command to save</value></data>
+  <data name="State_SavingDetail" xml:space="preserve"><value>Saving {0}…</value></data>
+  <data name="State_SyncingDetail" xml:space="preserve"><value>Syncing {0} with central…</value></data>
+  <data name="State_OffDetail" xml:space="preserve"><value>Auto-save is off for this project</value></data>
+  <data name="State_NeedsFirstSaveDetail" xml:space="preserve"><value>Save this project once to turn on protection</value></data>
+  <data name="State_SyncFailedDetail" xml:space="preserve"><value>Server unavailable. Saved locally, retrying at {0}</value></data>
+  <data name="State_SaveFailedDetail" xml:space="preserve"><value>Last save failed. See recent activity below.</value></data>
+
+  <!-- Status panel -->
+  <data name="Pane_LastSave" xml:space="preserve"><value>Last save</value></data>
+  <data name="Pane_LastSnapshot" xml:space="preserve"><value>Last snapshot</value></data>
+  <data name="Pane_LastSync" xml:space="preserve"><value>Last sync</value></data>
+  <data name="Pane_SaveNowButton" xml:space="preserve"><value>Save now</value></data>
+  <data name="Pane_SyncNowButton" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Pane_RestoreButton" xml:space="preserve"><value>Restore</value></data>
+  <data name="Pane_RecentActivity" xml:space="preserve"><value>Recent activity</value></data>
+  <data name="Pane_NoActivityYet" xml:space="preserve"><value>No activity yet. Saves, snapshots and skips will appear here.</value></data>
+  <data name="Pane_NoProject" xml:space="preserve"><value>Open a project to see its protection status.</value></data>
+  <data name="Pane_ProtectedSinceNote" xml:space="preserve"><value>Snapshots protect the last saved state. They do not capture unsaved changes.</value></data>
+
+  <!-- Skip / postpone reasons -->
+  <data name="Reason_NeverSaved" xml:space="preserve"><value>this project has never been saved</value></data>
+  <data name="Reason_ReadOnly" xml:space="preserve"><value>the model is read-only</value></data>
+  <data name="Reason_Detached" xml:space="preserve"><value>the model is detached and unsaved</value></data>
+  <data name="Reason_Linked" xml:space="preserve"><value>this is a linked file</value></data>
+  <data name="Reason_Family" xml:space="preserve"><value>family documents are not auto-saved yet</value></data>
+  <data name="Reason_CentralDirect" xml:space="preserve"><value>the central model was opened directly</value></data>
+  <data name="Reason_DiskFull" xml:space="preserve"><value>disk space is below the set limit</value></data>
+  <data name="Reason_EditMode" xml:space="preserve"><value>an edit mode is active</value></data>
+  <data name="Reason_Transaction" xml:space="preserve"><value>a transaction is in progress</value></data>
+  <data name="Reason_CommandActive" xml:space="preserve"><value>a command or dialog is active</value></data>
+  <data name="Reason_BusyOther" xml:space="preserve"><value>Revit is saving, printing or exporting</value></data>
+  <data name="Reason_AlreadySaving" xml:space="preserve"><value>a save is already in progress</value></data>
+
+  <!-- Activity messages -->
+  <data name="Activity_SavedAuto" xml:space="preserve"><value>Auto-saved {0} at {1}</value></data>
+  <data name="Activity_SavedManual" xml:space="preserve"><value>Saved {0} at {1}</value></data>
+  <data name="Activity_Synced" xml:space="preserve"><value>Synchronized {0} with central at {1}</value></data>
+  <data name="Activity_Snapshot" xml:space="preserve"><value>Snapshot saved for {0} ({1})</value></data>
+  <data name="Activity_SnapshotFailed" xml:space="preserve"><value>Snapshot failed for {0}: {1}</value></data>
+  <data name="Activity_SaveFailed" xml:space="preserve"><value>Save failed for {0}: {1}</value></data>
+  <data name="Activity_SyncFailed" xml:space="preserve"><value>Sync failed for {0}. Saved locally; retrying at {1}</value></data>
+  <data name="Activity_Skipped" xml:space="preserve"><value>Skipped {0}: {1}</value></data>
+  <data name="Activity_Waiting" xml:space="preserve"><value>Waiting to save {0}: {1}</value></data>
+  <data name="Activity_NoChanges" xml:space="preserve"><value>{0} has no unsaved changes</value></data>
+  <data name="Activity_FirstSaveNeeded" xml:space="preserve"><value>{0} needs a first Save As</value></data>
+  <data name="Activity_ToggledOn" xml:space="preserve"><value>Auto-save on for {0}</value></data>
+  <data name="Activity_ToggledOff" xml:space="preserve"><value>Auto-save off for {0}</value></data>
+  <data name="Activity_SlowSave" xml:space="preserve"><value>Saving {0} took {1}. Consider a longer interval in Settings.</value></data>
+
+  <!-- Settings -->
+  <data name="Settings_Title" xml:space="preserve"><value>SafeSave Settings</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_Snapshots" xml:space="preserve"><value>Snapshots</value></data>
+  <data name="Settings_TeamSync" xml:space="preserve"><value>Team sync</value></data>
+  <data name="Settings_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Settings_AutoSaveEnabled" xml:space="preserve"><value>Turn auto-save on</value></data>
+  <data name="Settings_SaveInterval" xml:space="preserve"><value>Save every (minutes)</value></data>
+  <data name="Settings_SaveIntervalHelp" xml:space="preserve"><value>1 to 60 minutes. The timer starts at your first change after a save.</value></data>
+  <data name="Settings_IdleWait" xml:space="preserve"><value>Wait after finishing a command (seconds)</value></data>
+  <data name="Settings_IdleWaitHelp" xml:space="preserve"><value>Seconds to wait after a command or edit mode ends before saving.</value></data>
+  <data name="Settings_ShowCountdown" xml:space="preserve"><value>Show countdown</value></data>
+  <data name="Settings_ShowPanelAtStartup" xml:space="preserve"><value>Show status panel at startup</value></data>
+  <data name="Settings_FirstRunPrompt" xml:space="preserve"><value>Ask before protecting a new project</value></data>
+  <data name="Settings_SnapshotsEnabled" xml:space="preserve"><value>Take a snapshot after each save</value></data>
+  <data name="Settings_SnapshotFolder" xml:space="preserve"><value>Snapshot folder</value></data>
+  <data name="Settings_KeepSnapshots" xml:space="preserve"><value>Snapshots to keep (per project)</value></data>
+  <data name="Settings_SnapshotSizeLimit" xml:space="preserve"><value>Total size limit per project (GB)</value></data>
+  <data name="Settings_SpaceUsed" xml:space="preserve"><value>Space used by snapshots</value></data>
+  <data name="Settings_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Settings_SyncEnabled" xml:space="preserve"><value>Synchronize with central on a schedule</value></data>
+  <data name="Settings_SyncEnabledHelp" xml:space="preserve"><value>Sync is off until enabled. A sync locks Revit briefly, like a save.</value></data>
+  <data name="Settings_SyncInterval" xml:space="preserve"><value>Sync every (minutes)</value></data>
+  <data name="Settings_CommentTemplate" xml:space="preserve"><value>Sync comment template</value></data>
+  <data name="Settings_RelinquishLabel" xml:space="preserve"><value>On sync</value></data>
+  <data name="Settings_RelinquishKeep" xml:space="preserve"><value>Keep elements and worksets (recommended)</value></data>
+  <data name="Settings_RelinquishElements" xml:space="preserve"><value>Relinquish elements only</value></data>
+  <data name="Settings_RelinquishAll" xml:space="preserve"><value>Relinquish everything</value></data>
+  <data name="Settings_SyncJitter" xml:space="preserve"><value>Random delay up to (seconds)</value></data>
+  <data name="Settings_SyncJitterHelp" xml:space="preserve"><value>So that several PCs do not sync at the same moment.</value></data>
+  <data name="Settings_SyncRetry" xml:space="preserve"><value>Retry sync after (minutes)</value></data>
+  <data name="Settings_MinFreeDisk" xml:space="preserve"><value>Minimum free disk space (MB)</value></data>
+  <data name="Settings_LogFolder" xml:space="preserve"><value>Log folder</value></data>
+  <data name="Settings_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Settings_Import" xml:space="preserve"><value>Import…</value></data>
+  <data name="Settings_BackupCount" xml:space="preserve"><value>Revit numbered backups to keep</value></data>
+  <data name="Settings_BackupCountHelp" xml:space="preserve"><value>Applied once with Save As after asking. 0 keeps Revit's own default.</value></data>
+  <data name="Settings_LockedNote" xml:space="preserve"><value>Some settings are set by your BIM manager (company settings are locked) and cannot be changed here.</value></data>
+  <data name="Settings_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Settings_Save" xml:space="preserve"><value>Save settings</value></data>
+  <data name="Settings_ExportDialogTitle" xml:space="preserve"><value>Export SafeSave settings</value></data>
+  <data name="Settings_ImportDialogTitle" xml:space="preserve"><value>Import SafeSave settings</value></data>
+  <data name="Settings_FilterJson" xml:space="preserve"><value>SafeSave settings (*.json)|*.json|All files (*.*)|*.*</value></data>
+  <data name="Settings_InvalidValue" xml:space="preserve"><value>Please enter a number. The value was reset to a safe range.</value></data>
+
+  <!-- Saving window -->
+  <data name="Saving_Title" xml:space="preserve"><value>Saving your project</value></data>
+  <data name="Saving_Text" xml:space="preserve"><value>{0}. Please wait, Revit is locked for a moment.</value></data>
+  <data name="Saving_SyncTitle" xml:space="preserve"><value>Syncing with central</value></data>
+  <data name="Saving_SyncText" xml:space="preserve"><value>{0}. Please wait, Revit is locked for a moment.</value></data>
+
+  <!-- First run -->
+  <data name="FirstRun_Title" xml:space="preserve"><value>Protect this project?</value></data>
+  <data name="FirstRun_Interval" xml:space="preserve"><value>Save every</value></data>
+  <data name="FirstRun_Note" xml:space="preserve"><value>Revit will lock briefly each time it saves. You can change this later in Settings, or turn auto-save off for this project at any time.</value></data>
+  <data name="FirstRun_NotNow" xml:space="preserve"><value>Not now</value></data>
+  <data name="FirstRun_Start" xml:space="preserve"><value>Start protecting</value></data>
+
+  <!-- Restore -->
+  <data name="Restore_Title" xml:space="preserve"><value>Restore a snapshot</value></data>
+  <data name="Restore_Project" xml:space="preserve"><value>Project</value></data>
+  <data name="Restore_Date" xml:space="preserve"><value>Date and time</value></data>
+  <data name="Restore_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Restore_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Restore_TypeAuto" xml:space="preserve"><value>Auto-save</value></data>
+  <data name="Restore_TypeManual" xml:space="preserve"><value>Manual save</value></data>
+  <data name="Restore_TypeSync" xml:space="preserve"><value>Sync</value></data>
+  <data name="Restore_Note" xml:space="preserve"><value>Opens a copy. Your original file is not changed.</value></data>
+  <data name="Restore_ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Restore_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Restore_OpenCopy" xml:space="preserve"><value>Open copy</value></data>
+  <data name="Restore_Empty" xml:space="preserve"><value>No snapshots yet. The first is made after the next save.</value></data>
+  <data name="Restore_OpenFailed" xml:space="preserve"><value>Could not open the snapshot copy: {0}</value></data>
+
+  <!-- Cleanup -->
+  <data name="Cleanup_Title" xml:space="preserve"><value>Clean backups</value></data>
+  <data name="Cleanup_FolderLabel" xml:space="preserve"><value>Folder</value></data>
+  <data name="Cleanup_IncludeSubfolders" xml:space="preserve"><value>Include subfolders</value></data>
+  <data name="Cleanup_Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="Cleanup_FileName" xml:space="preserve"><value>File name</value></data>
+  <data name="Cleanup_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Cleanup_Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Cleanup_SelectedSummary" xml:space="preserve"><value>{0} files, {1} selected</value></data>
+  <data name="Cleanup_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Cleanup_Move" xml:space="preserve"><value>Move to Recycle Bin</value></data>
+  <data name="Cleanup_KeepNote" xml:space="preserve"><value>The newest backup of each file is always kept. Central models are never touched.</value></data>
+  <data name="Cleanup_Empty" xml:space="preserve"><value>No backup files found in this folder. Scanned backups will appear here.</value></data>
+  <data name="Cleanup_Scanning" xml:space="preserve"><value>Scanning…</value></data>
+  <data name="Cleanup_NetworkTitle" xml:space="preserve"><value>Recycle Bin unavailable</value></data>
+  <data name="Cleanup_NetworkMessage" xml:space="preserve"><value>This folder is on a network share, so files cannot be moved to the Recycle Bin. Delete the selected files permanently instead?</value></data>
+  <data name="Cleanup_Moved" xml:space="preserve"><value>Moved {0} items ({1}) to the Recycle Bin.</value></data>
+  <data name="Cleanup_Deleted" xml:space="preserve"><value>Deleted {0} items ({1}) permanently.</value></data>
+
+  <!-- Errors / prompts -->
+  <data name="Error_Generic" xml:space="preserve"><value>Something went wrong: {0}</value></data>
+  <data name="Error_SaveAsNeededTitle" xml:space="preserve"><value>First save needed</value></data>
+  <data name="Error_SaveAsNeeded" xml:space="preserve"><value>SafeSave cannot auto-save a project that has never been saved. Save the project once with Save As and protection will start.</value></data>
+  <data name="Error_CentralDirectTitle" xml:space="preserve"><value>Central model opened directly</value></data>
+  <data name="Error_CentralDirect" xml:space="preserve"><value>You opened the central model directly. SafeSave will not auto-save it, because saving a central file directly can overwrite colleagues' work. Close it and open your local copy instead.</value></data>
+    <data name="Error_DiskFull" xml:space="preserve"><value>SafeSave did not save because free disk space is below the set limit. Free some space, then save manually.</value></data>
+  <data name="Error_BackupCountTitle" xml:space="preserve"><value>Apply numbered backup count?</value></data>
+  <data name="Error_BackupCountMessage" xml:space="preserve"><value>Revit exposes the numbered-backup count only on Save As. SafeSave will save as the same file once, with {0} backups kept. A snapshot is taken first. Continue?</value></data>
+  <data name="Error_BackupCountCentral" xml:space="preserve"><value>For workshared models the numbered-backup count is set on the central model. Ask your BIM manager to resave the central model with the new count. SafeSave has not changed this file.</value></data>
+  <data name="App_NoActiveDocument" xml:space="preserve"><value>Open a project first.</value></data>
+  <data name="Prompt_WarningTitle" xml:space="preserve"><value>SafeSave</value></data>
+  <data name="Common_Never" xml:space="preserve"><value>Never</value></data>
+</root>

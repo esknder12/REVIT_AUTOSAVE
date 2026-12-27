@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+installer/stage/
+installer/Output/
+TestResults/
+*.user
+*.suo
+
+# Local SafeSave runtime data if ever generated beside the repo
+*.log

@@ -1,0 +1,122 @@
+using System;
+using System.Windows;
+using Microsoft.Win32;
+using SafeSave.Core.Models;
+using SafeSave.Engine;
+using SafeSave.Resources;
+using SafeSave.UI.ViewModels;
+
+namespace SafeSave.UI.Views
+{
+    /// <summary>
+    /// Settings dialog (640x520). Buttons bottom-right; Cancel has focus behaviour
+    /// via IsCancel (Esc closes without changes). Save applies the user layer,
+    /// refreshes every open document, and queues the one-off Save As required to
+    /// change Revit's numbered-backup count when that value changed.
+    /// </summary>
+    public partial class SettingsWindow : Window
+    {
+        private readonly ServiceContext _context;
+        private readonly SettingsViewModel _viewModel;
+
+        public SettingsWindow(ServiceContext context)
+        {
+            _context = context;
+            InitializeComponent();
+
+            EffectiveSettings initial = context.GetSettingsForActiveOrGlobal();
+            _viewModel = new SettingsViewModel(context, initial);
+            DataContext = _viewModel;
+
+            _viewModel.ExportRequested += OnExportRequested;
+            _viewModel.ImportRequested += OnImportRequested;
+        }
+
+        public SettingsViewModel ViewModel
+        {
+            get { return _viewModel; }
+        }
+
+        private void OnSaveClick(object sender, RoutedEventArgs e)
+        {
+            bool clamped;
+            EffectiveSettings effective = _viewModel.BuildEffective(out clamped);
+            if (clamped)
+            {
+                MessageBox.Show(this, Strings.Settings_InvalidValue, Strings.Settings_Title,
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+
+            DocumentState active = _context.GetActiveState();
+            _context.ApplySettingsDialog(effective, active != null ? active.Document : null);
+            _context.Logger.Folder = effective.ResolvedLogFolder;
+            _context.AddActivity(ActivityKind.Settings, Strings.Settings_Save);
+
+            if (_viewModel.BackupCountChanged && active != null)
+            {
+                _context.RequestApplyBackupCount(active.Key, effective.MaximumBackups);
+            }
+
+            DialogResult = true;
+        }
+
+        private void OnBrowseSnapshotFolder(object sender, RoutedEventArgs e)
+        {
+            BrowseInto(delegate(string folder) { _viewModel.SnapshotFolder = folder; });
+        }
+
+        private void OnBrowseLogFolder(object sender, RoutedEventArgs e)
+        {
+            BrowseInto(delegate(string folder) { _viewModel.LogFolder = folder; });
+        }
+
+        private void BrowseInto(Action<string> apply)
+        {
+            string folder = FolderBrowser.SelectFolder(Strings.Settings_Browse, null);
+            if (!string.IsNullOrWhiteSpace(folder))
+            {
+                apply(folder);
+            }
+        }
+
+        private void OnExportRequested(object sender, EventArgs e)
+        {
+            SaveFileDialog dialog = new SaveFileDialog
+            {
+                Title = Strings.Settings_ExportDialogTitle,
+                Filter = Strings.Settings_FilterJson,
+                FileName = "safesave.settings.json",
+                DefaultExt = "json",
+                AddExtension = true
+            };
+            if (dialog.ShowDialog(this) == true)
+            {
+                bool ok = _viewModel.ExportTo(dialog.FileName);
+                MessageBox.Show(this,
+                    ok ? Strings.Settings_ExportDialogTitle : string.Format(Strings.Error_Generic, string.Empty),
+                    Strings.Settings_Title, MessageBoxButton.OK,
+                    ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+        }
+
+        private void OnImportRequested(object sender, EventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog
+            {
+                Title = Strings.Settings_ImportDialogTitle,
+                Filter = Strings.Settings_FilterJson,
+                DefaultExt = "json"
+            };
+            if (dialog.ShowDialog(this) == true)
+            {
+                string error;
+                bool ok = _viewModel.ImportFrom(dialog.FileName, out error);
+                if (!ok)
+                {
+                    MessageBox.Show(this, string.Format(Strings.Error_Generic, error ?? string.Empty),
+                        Strings.Settings_Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+        }
+    }
+}

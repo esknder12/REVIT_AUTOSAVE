@@ -1,0 +1,108 @@
+<Window x:Class="SafeSave.UI.Views.CleanupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:SafeSave.Resources;assembly=SafeSave"
+        Title="{x:Static res:Strings.Cleanup_Title}"
+        Width="720" Height="520" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource BackgroundBrush}">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/SafeSave;component/UI/Themes/DesignSystem.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <TextBlock Grid.Row="0" Text="{x:Static res:Strings.Cleanup_Title}" Style="{StaticResource TitleText}" />
+
+    <Grid Grid.Row="1" Margin="0,16,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="{x:Static res:Strings.Cleanup_FolderLabel}" Style="{StaticResource FieldLabelText}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox Grid.Column="0" Style="{StaticResource FieldTextBox}" Text="{Binding Folder, UpdateSourceTrigger=PropertyChanged}" />
+          <Button Grid.Column="1" Content="{x:Static res:Strings.Settings_Browse}" Style="{StaticResource BaseButton}" Margin="8,0,0,0" Click="OnBrowseClick" />
+        </Grid>
+      </StackPanel>
+      <CheckBox Grid.Column="1" Style="{StaticResource FieldCheckBox}" Content="{x:Static res:Strings.Cleanup_IncludeSubfolders}"
+                IsChecked="{Binding IncludeSubfolders}" VerticalAlignment="Bottom" Margin="16,0,12,4" />
+      <Button Grid.Column="2" Content="{x:Static res:Strings.Cleanup_Scan}" Style="{StaticResource BaseButton}"
+              Command="{Binding ScanCommand}" VerticalAlignment="Bottom" Margin="0,0,0,2" MinWidth="90" />
+    </Grid>
+
+    <Grid Grid.Row="2">
+      <ListView ItemsSource="{Binding Rows}" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                FontFamily="{StaticResource UiFont}" FontSize="13">
+        <ListView.View>
+          <GridView>
+            <GridViewColumn Width="36">
+              <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                  <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center" />
+                </DataTemplate>
+              </GridViewColumn.CellTemplate>
+            </GridViewColumn>
+            <GridViewColumn Header="{x:Static res:Strings.Cleanup_FileName}" Width="330">
+              <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding FileName}" Margin="4,0,0,0" />
+                </DataTemplate>
+              </GridViewColumn.CellTemplate>
+            </GridViewColumn>
+            <GridViewColumn Header="{x:Static res:Strings.Cleanup_Date}" Width="150">
+              <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding DateText}" Margin="4,0,0,0" />
+                </DataTemplate>
+              </GridViewColumn.CellTemplate>
+            </GridViewColumn>
+            <GridViewColumn Header="{x:Static res:Strings.Cleanup_Size}" Width="120">
+              <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding SizeText}" Margin="4,0,0,0" />
+                </DataTemplate>
+              </GridViewColumn.CellTemplate>
+            </GridViewColumn>
+          </GridView>
+        </ListView.View>
+      </ListView>
+      <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+              Padding="24" Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVisibilityConverter}}">
+        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource BodyText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+    </Grid>
+
+    <Grid Grid.Row="3" Margin="0,10,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" Text="{x:Static res:Strings.Cleanup_KeepNote}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding SummaryText}" Style="{StaticResource BodyText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </Grid>
+
+    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button x:Name="CancelButton" Content="{x:Static res:Strings.Cleanup_Cancel}" Style="{StaticResource BaseButton}" MinWidth="100" IsCancel="True" Focusable="True" />
+      <Button Content="{x:Static res:Strings.Cleanup_Move}" Style="{StaticResource DangerButton}" MinWidth="180" Margin="8,0,0,0" Click="OnMoveClick" />
+    </StackPanel>
+  </Grid>
+</Window>

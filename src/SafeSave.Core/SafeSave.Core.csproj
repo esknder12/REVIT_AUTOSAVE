@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>SafeSave.Core</AssemblyName>
+    <RootNamespace>SafeSave.Core</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <Description>Pure SafeSave logic (settings merging, scheduling, snapshot retention, backup matching). No Revit or WPF references, so it can be unit-tested on any machine.</Description>
+  </PropertyGroup>
+</Project>
