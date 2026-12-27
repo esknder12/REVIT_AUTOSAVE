@@ -1,0 +1,32 @@
+===== PIN SDK 8: MINIMAL + R2025 =====
+8.0.428
+MINIMAL-EXIT=0
+Build succeeded.
+R2025-EXIT=1
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(133,54): error CS0122: 'DocumentOpenedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(143,55): error CS0122: 'DocumentCreatedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(152,55): error CS0122: 'DocumentClosingEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(157,54): error CS0122: 'DocumentClosedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(162,55): error CS0122: 'DocumentChangedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(176,53): error CS0122: 'DocumentSavedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(181,60): error CS0122: 'DocumentSynchronizedWithCentralEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(186,53): error CS0122: 'ViewActivatedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(203,55): error CS0246: The type or namespace name 'DocumentPrintingStartedEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(208,56): error CS0246: The type or namespace name 'DocumentExportingEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(213,57): error CS0246: The type or namespace name 'DocumentPrintingCancelledEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(218,57): error CS0246: The type or namespace name 'DocumentPrintingCompletedEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025_5drf4w0g_wpftmp.csproj]
+===== PIN SDK 10: R2027 =====
+10.0.405
+R2027-EXIT=1
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(133,54): error CS0122: 'DocumentOpenedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(143,55): error CS0122: 'DocumentCreatedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(152,55): error CS0122: 'DocumentClosingEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(157,54): error CS0122: 'DocumentClosedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(162,55): error CS0122: 'DocumentChangedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(176,53): error CS0122: 'DocumentSavedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(181,60): error CS0122: 'DocumentSynchronizedWithCentralEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(186,53): error CS0122: 'ViewActivatedEventArgs' is inaccessible due to its protection level [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(203,55): error CS0246: The type or namespace name 'DocumentPrintingStartedEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(208,56): error CS0246: The type or namespace name 'DocumentExportingEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(213,57): error CS0246: The type or namespace name 'DocumentPrintingCancelledEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\App.cs(218,57): error CS0246: The type or namespace name 'DocumentPrintingCompletedEventArgs' could not be found (are you missing a using directive or an assembly reference?) [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027_t1jcnsqd_wpftmp.csproj]
