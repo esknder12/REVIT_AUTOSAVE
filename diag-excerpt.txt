@@ -1,38 +1,34 @@
-===== SDKS =====
-8.0.134 [C:\Program Files\dotnet\sdk]
-8.0.206 [C:\Program Files\dotnet\sdk]
-8.0.319 [C:\Program Files\dotnet\sdk]
-8.0.428 [C:\Program Files\dotnet\sdk]
-9.0.124 [C:\Program Files\dotnet\sdk]
-9.0.205 [C:\Program Files\dotnet\sdk]
-9.0.321 [C:\Program Files\dotnet\sdk]
-10.0.116 [C:\Program Files\dotnet\sdk]
-10.0.204 [C:\Program Files\dotnet\sdk]
-10.0.303 [C:\Program Files\dotnet\sdk]
-10.0.405 [C:\Program Files\dotnet\sdk]
-11.0.101 [C:\Program Files\dotnet\sdk]
-===== MINIMAL BUILD =====
+===== PIN SDK 8: MINIMAL + R2025 =====
+8.0.428
 MINIMAL-EXIT=1
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\tools\minimal-wpf\MainWindow.xaml(5,60): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\tools\minimal-wpf\Minimal.csproj]
 Build FAILED.
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\tools\minimal-wpf\MainWindow.xaml(5,60): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\tools\minimal-wpf\Minimal.csproj]
-===== R2025 BUILD =====
 R2025-EXIT=1
---- (in) messages ---
-(in) Page: 'UI\Themes\DesignSystem.xaml;UI\Views\CleanupWindow.xaml;UI\Views\FirstRunWindow.xaml;UI\Views\RestoreWindow.xaml;UI\Views\SavingWindow.xaml;UI\Views\SettingsWindow.xaml;UI\Views\StatusPane.xaml'
-(in) ApplicationDefinition: ''
-(in) Resource: 'Resources\Icons\cleanup16.png;Resources\Icons\cleanup32.png;Resources\Icons\restore16.png;Resources\Icons\restore32.png;Resources\Icons\save16.png;Resources\Icons\save32.png;Resources\Icons\settings16.png;Resources\Icons\settings32.png;Resources\Icons\status16.png;Resources\Icons\sta
-(in) CodeGenReference: 'C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.34\ref\net8.0\Accessibility.dll;C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.34\ref\net8.0\Microsoft.CSharp.dll;C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.34\ref\net8.0\Microsof
---- Task Parameters near MarkupCompilePass1 ---
---- temp assembly mentions ---
---- errors ---
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Themes\DesignSystem.xaml(6,4): error MC3074: The tag 'BoolToVisibilityConverter' does not exist in XML namespace 'clr-namespace:SafeSave.UI.Converters;assembly=SafeSave'. Line 6 Position 4. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\CleanupWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\FirstRunWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\RestoreWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\SettingsWindow.xaml(9,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
-1:7>D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\StatusPane.xaml(52,93): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Themes\DesignSystem.xaml(6,4): error MC3074: The tag 'BoolToVisibilityConverter' does not exist in XML namespace 'clr-namespace:SafeSave.UI.Converters;assembly=SafeSave'. Line 6 Position 4. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\CleanupWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\FirstRunWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
 D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\RestoreWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\SettingsWindow.xaml(9,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\StatusPane.xaml(52,93): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+Build FAILED.
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Themes\DesignSystem.xaml(6,4): error MC3074: The tag 'BoolToVisibilityConverter' does not exist in XML namespace 'clr-namespace:SafeSave.UI.Converters;assembly=SafeSave'. Line 6 Position 4. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\CleanupWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\FirstRunWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\RestoreWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\SettingsWindow.xaml(9,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2025.csproj]
+===== PIN SDK 10: R2027 =====
+10.0.405
+R2027-EXIT=1
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Themes\DesignSystem.xaml(6,4): error MC3074: The tag 'BoolToVisibilityConverter' does not exist in XML namespace 'clr-namespace:SafeSave.UI.Converters;assembly=SafeSave'. Line 6 Position 4. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\CleanupWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\FirstRunWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\RestoreWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\SettingsWindow.xaml(9,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\StatusPane.xaml(52,93): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+Build FAILED.
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Themes\DesignSystem.xaml(6,4): error MC3074: The tag 'BoolToVisibilityConverter' does not exist in XML namespace 'clr-namespace:SafeSave.UI.Converters;assembly=SafeSave'. Line 6 Position 4. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\CleanupWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\FirstRunWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\RestoreWindow.xaml(8,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
+D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\UI\Views\SettingsWindow.xaml(9,9): error MC3050: Cannot find the type 'Strings'. Note that type names are case sensitive. [D:\a\REVIT_AUTOSAVE\REVIT_AUTOSAVE\src\SafeSave\SafeSave.R2027.csproj]
