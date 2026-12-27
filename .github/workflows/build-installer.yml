@@ -46,10 +46,23 @@ jobs:
             @{ Year = "2026"; Project = "src\SafeSave\SafeSave.R2026.csproj" },
             @{ Year = "2027"; Project = "src\SafeSave\SafeSave.R2027.csproj" }
           )
+          $failures = @()
           foreach ($b in $builds) {
             Write-Host "Building Revit $($b.Year) ..."
-            dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" --nologo -v minimal
-            if ($LASTEXITCODE -ne 0) { throw "Build failed: Revit $($b.Year)" }
+            $log = "build-$($b.Year).log"
+            dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object -FilePath $log
+            $code = $LASTEXITCODE
+            Write-Host "::error::RESULT year=$($b.Year) exit=$code"
+            if ($code -ne 0) {
+              $failures += $b.Year
+              Get-Content $log | Select-String -Pattern "error [A-Z]{2,3}[0-9]+" | Select-Object -First 8 | ForEach-Object {
+                Write-Host "::error::[$($b.Year)] $($_.Line.Trim())"
+              }
+              # Diagnostic retry: classic markup pass (no temp project)
+              dotnet build $b.Project -c Release "-p:UseStubRevitApi=true" "-p:IncludePackageReferencesDuringMarkupCompilation=false" --nologo -v minimal 2>&1 | Tee-Object -FilePath "build-$($b.Year)-classic.log"
+              Write-Host "::error::RESULT-CLASSIC year=$($b.Year) exit=$LASTEXITCODE"
+              continue
+            }
             $projDir = Split-Path $b.Project
             $projName = [IO.Path]::GetFileNameWithoutExtension($b.Project)
             $outDir = Join-Path $projDir "bin\$projName\Release"
@@ -57,6 +70,8 @@ jobs:
             New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
             Copy-Item (Join-Path $outDir "SafeSave.dll") $stageDir -Force
             Copy-Item (Join-Path $outDir "SafeSave.Core.dll") $stageDir -Force
+          }
+          if ($failures.Count -gt 0) { throw "Build failed: Revit $($failures -join ', ')" }
           }
 
       - name: Install Inno Setup
