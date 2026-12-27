@@ -134,23 +134,21 @@ jobs:
         shell: pwsh
         run: |
           $out = @()
-          $out += "===== SDKS ====="
-          $out += (dotnet --list-sdks)
-          $out += "===== MINIMAL BUILD ====="
+          $out += "===== PIN SDK 8: MINIMAL + R2025 ====="
+          '{"sdk":{"version":"8.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
+          $out += (dotnet --version)
           dotnet build tools\minimal-wpf\Minimal.csproj -c Release --nologo -v minimal 2>&1 | Tee-Object diag-minimal.log
           $out += "MINIMAL-EXIT=$LASTEXITCODE"
-          $out += (Get-Content diag-minimal.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
-          $out += "===== R2025 BUILD ====="
-          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" "-p:MSBuildTargetsVerbose=true" --nologo -v detailed 2>&1 | Tee-Object diag-r2025.log
+          $out += (Get-Content diag-minimal.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim() })
+          dotnet build src\SafeSave\SafeSave.R2025.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-r2025.log
           $out += "R2025-EXIT=$LASTEXITCODE"
-          $out += "--- (in) messages ---"
-          $out += (Get-Content diag-r2025.log | Select-String -Pattern "\(in\)" | Select-Object -First 8 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
-          $out += "--- Task Parameters near MarkupCompilePass1 ---"
-          $out += (Get-Content diag-r2025.log | Select-String -Pattern "Task Parameter" | Select-Object -First 45 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
-          $out += "--- temp assembly mentions ---"
-          $out += (Get-Content diag-r2025.log | Select-String -Pattern "GenerateTemporaryTargetAssembly|wpftmp|_CompileTemporaryAssembly" | Select-Object -First 25 | ForEach-Object { $_.Line.Trim().Substring(0, [Math]::Min(300, $_.Line.Trim().Length)) })
-          $out += "--- errors ---"
-          $out += (Get-Content diag-r2025.log | Select-String -Pattern "error MC[0-9]+|error CS[0-9]+" | Select-Object -First 10 | ForEach-Object { $_.Line.Trim() })
+          $out += (Get-Content diag-r2025.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
+          $out += "===== PIN SDK 10: R2027 ====="
+          '{"sdk":{"version":"10.0.0","rollForward":"latestFeature"}}' | Set-Content global.json -Encoding utf8
+          $out += (dotnet --version)
+          dotnet build src\SafeSave\SafeSave.R2027.csproj -c Release "-p:UseStubRevitApi=true" --nologo -v minimal 2>&1 | Tee-Object diag-r2027.log
+          $out += "R2027-EXIT=$LASTEXITCODE"
+          $out += (Get-Content diag-r2027.log | Select-String -Pattern "error [A-Z]+[0-9]+|Build succeeded|Build FAILED" | Select-Object -First 12 | ForEach-Object { $_.Line.Trim() })
           $out | Set-Content diag-excerpt.txt -Encoding utf8
           Write-Output "excerpt written"
 
