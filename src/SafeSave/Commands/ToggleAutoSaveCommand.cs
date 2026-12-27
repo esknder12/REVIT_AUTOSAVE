@@ -1,3 +1,4 @@
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using SafeSave.Core.Models;
@@ -7,6 +8,8 @@ using SafeSave.Resources;
 namespace SafeSave.Commands
 {
     /// <summary>Ribbon On/Off: turns auto-save on or off for the active project only.</summary>
+    [Transaction(TransactionMode.ReadOnly)]
+    [Regeneration(RegenerationOption.Manual)]
     public class ToggleAutoSaveCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)

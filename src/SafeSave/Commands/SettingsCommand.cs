@@ -1,3 +1,4 @@
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using SafeSave.UI;
@@ -6,6 +7,8 @@ using SafeSave.UI.Views;
 namespace SafeSave.Commands
 {
     /// <summary>Ribbon "Settings": the SafeSave Settings dialog.</summary>
+    [Transaction(TransactionMode.ReadOnly)]
+    [Regeneration(RegenerationOption.Manual)]
     public class SettingsCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)

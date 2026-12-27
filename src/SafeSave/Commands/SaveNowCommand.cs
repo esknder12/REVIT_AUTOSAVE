@@ -1,3 +1,4 @@
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using SafeSave.Engine;
@@ -6,6 +7,8 @@ using SafeSave.Resources;
 namespace SafeSave.Commands
 {
     /// <summary>Ribbon "Save now": manual save; also resets the auto-save timer.</summary>
+    [Transaction(TransactionMode.ReadOnly)]
+    [Regeneration(RegenerationOption.Manual)]
     public class SaveNowCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)

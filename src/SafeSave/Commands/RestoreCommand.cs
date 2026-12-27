@@ -1,3 +1,4 @@
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using SafeSave.Core.Services;
@@ -8,6 +9,8 @@ using SafeSave.UI.Views;
 namespace SafeSave.Commands
 {
     /// <summary>Ribbon "Restore": snapshot list for the active project (dropdown can switch).</summary>
+    [Transaction(TransactionMode.ReadOnly)]
+    [Regeneration(RegenerationOption.Manual)]
     public class RestoreCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
