@@ -43,6 +43,28 @@ namespace SafeSave.Engine
             return Path.Combine(rootFolder, ProjectFolderName(projectFileName));
         }
 
+        /// <summary>
+        /// Snapshot root for a project file (v1.0.9, pilot request): when the
+        /// user has not set a custom snapshot folder, snapshots live beside
+        /// the project file in a "SafeSave Backups" subfolder of the project
+        /// folder - the same location family as Revit's own numbered backups
+        /// (*.001.rvt) - instead of the hidden LocalAppData default. A custom
+        /// SnapshotFolder setting always wins (single shared root).
+        /// </summary>
+        public string GetSnapshotRoot(string sourcePath, EffectiveSettings settings)
+        {
+            if (settings != null && !string.IsNullOrWhiteSpace(settings.SnapshotFolder))
+            {
+                return settings.SnapshotFolder;
+            }
+            string dir = string.IsNullOrWhiteSpace(sourcePath) ? null : Path.GetDirectoryName(sourcePath);
+            if (!string.IsNullOrWhiteSpace(dir))
+            {
+                return Path.Combine(dir, "SafeSave Backups");
+            }
+            return settings != null ? settings.ResolvedSnapshotFolder : EffectiveSettings.DefaultSnapshotFolder();
+        }
+
         public Task<SnapshotResult> CopyAfterSaveAsync(
             string sourcePath, string projectFileName, SnapshotKind kind, EffectiveSettings settings)
         {
@@ -67,7 +89,7 @@ namespace SafeSave.Engine
                     return result;
                 }
 
-                string folder = GetProjectFolder(settings.ResolvedSnapshotFolder, projectFileName);
+                string folder = GetProjectFolder(GetSnapshotRoot(sourcePath, settings), projectFileName);
                 Directory.CreateDirectory(folder);
 
                 string fileName = SnapshotNaming.BuildSnapshotFileName(projectFileName, DateTime.Now, kind);

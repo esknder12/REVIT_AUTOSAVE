@@ -385,6 +385,49 @@ namespace SafeSave.Engine
             catch { }
         }
 
+        /// <summary>
+        /// Snapshot folder per project name (v1.0.9 beside-file default):
+        /// open projects resolve through their own file location; projects
+        /// that are not open are still listed when a custom shared snapshot
+        /// folder is configured.
+        /// </summary>
+        public Dictionary<string, string> GetSnapshotFoldersByProject()
+        {
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (DocumentState state in Tracker.SnapshotStates())
+            {
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(state.PathName)) continue;
+                    string fileName = System.IO.Path.GetFileName(state.PathName);
+                    EffectiveSettings settings = state.Settings ?? GetSettingsForActiveOrGlobal();
+                    string root = Snapshots.GetSnapshotRoot(state.PathName, settings);
+                    string folderName = Snapshots.ProjectFolderName(fileName);
+                    if (!map.ContainsKey(folderName))
+                    {
+                        map[folderName] = Snapshots.GetProjectFolder(root, fileName);
+                    }
+                }
+                catch { }
+            }
+            try
+            {
+                string customRoot = GetSettingsForActiveOrGlobal().SnapshotFolder;
+                if (!string.IsNullOrWhiteSpace(customRoot))
+                {
+                    foreach (string name in Snapshots.ListProjectNames(customRoot))
+                    {
+                        if (!map.ContainsKey(name))
+                        {
+                            map[name] = Snapshots.GetProjectFolder(customRoot, name);
+                        }
+                    }
+                }
+            }
+            catch { }
+            return map;
+        }
+
         public List<string> GetCentralPathsOfOpenDocuments()
         {
             List<string> paths = new List<string>();

@@ -59,7 +59,7 @@ namespace SafeSave.UI.ViewModels
             _snapshotsToKeep = _initial.SnapshotsToKeep;
             _snapshotSizeLimitGB = _initial.SnapshotSizeLimitGB;
             _spaceUsedText = SnapshotNaming.FormatBytes(
-                context.Snapshots.GetSpaceUsedBytes(_initial.ResolvedSnapshotFolder));
+                context.Snapshots.GetSpaceUsedBytes(CurrentSnapshotRoot()));
 
             _syncEnabled = _initial.SyncEnabled;
             _syncIntervalMinutes = _initial.SyncIntervalMinutes;
@@ -182,12 +182,28 @@ namespace SafeSave.UI.ViewModels
             return ok;
         }
 
+        /// <summary>Snapshot root for the active project (beside its file by
+        /// default, custom folder when set) - v1.0.9.</summary>
+        private string CurrentSnapshotRoot()
+        {
+            try
+            {
+                DocumentState state = _context.GetActiveState();
+                if (state != null && !string.IsNullOrWhiteSpace(state.PathName))
+                {
+                    return _context.Snapshots.GetSnapshotRoot(state.PathName, _initial);
+                }
+            }
+            catch { }
+            return _initial.ResolvedSnapshotFolder;
+        }
+
         private void RefreshSpaceUsed()
         {
             try
             {
                 string folder = string.IsNullOrWhiteSpace(_snapshotFolder)
-                    ? _initial.ResolvedSnapshotFolder
+                    ? CurrentSnapshotRoot()
                     : _snapshotFolder.Trim();
                 SpaceUsedText = SnapshotNaming.FormatBytes(_context.Snapshots.GetSpaceUsedBytes(folder));
             }

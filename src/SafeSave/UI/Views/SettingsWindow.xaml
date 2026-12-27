@@ -185,9 +185,9 @@
 
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
       <Button Content="{x:Static res:Strings.Settings_Cancel}" Style="{StaticResource BaseButton}" MinWidth="100"
-              IsCancel="True" Click="OnCancelClick" />
+              Click="OnCancelClick" />
       <Button Content="{x:Static res:Strings.Settings_Save}" Style="{StaticResource PrimaryButton}" MinWidth="130"
-              Margin="8,0,0,0" IsDefault="True" IsEnabled="{Binding ControlsEnabled}" Click="OnSaveClick" />
+              Margin="8,0,0,0" IsEnabled="{Binding ControlsEnabled}" Click="OnSaveClick" />
     </StackPanel>
   </Grid>
 </Window>

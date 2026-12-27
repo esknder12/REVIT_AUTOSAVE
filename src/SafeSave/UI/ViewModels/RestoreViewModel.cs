@@ -34,6 +34,7 @@ namespace SafeSave.UI.ViewModels
     public class RestoreViewModel : ViewModelBase
     {
         private readonly ServiceContext _context;
+        private Dictionary<string, string> _foldersByProject;
         private string _snapshotRoot;
         private string _selectedProject;
         private SnapshotRowViewModel _selectedSnapshot;
@@ -87,9 +88,13 @@ namespace SafeSave.UI.ViewModels
 
         private void RefreshProjects(string initialProjectFolder)
         {
+            // Legacy/display root (custom shared folder or LocalAppData default).
             _snapshotRoot = _context.GetSettingsForActiveOrGlobal().ResolvedSnapshotFolder;
+            // v1.0.9: actual per-project folders (beside each project file by
+            // default, or under the custom shared root when one is set).
+            _foldersByProject = _context.GetSnapshotFoldersByProject();
             Projects.Clear();
-            foreach (string name in _context.Snapshots.ListProjectNames(_snapshotRoot))
+            foreach (string name in _foldersByProject.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
             {
                 Projects.Add(name);
             }
@@ -119,7 +124,12 @@ namespace SafeSave.UI.ViewModels
                 HasSnapshots = false;
                 return;
             }
-            string folder = System.IO.Path.Combine(_snapshotRoot, _selectedProject);
+            string folder;
+            if (_foldersByProject == null ||
+                !_foldersByProject.TryGetValue(_selectedProject, out folder))
+            {
+                folder = System.IO.Path.Combine(_snapshotRoot, _selectedProject);
+            }
             List<SnapshotInfo> infos = _context.Snapshots.ListSnapshotsInFolder(folder)
                 .OrderByDescending(s => s.Timestamp).ToList();
             foreach (SnapshotInfo info in infos)

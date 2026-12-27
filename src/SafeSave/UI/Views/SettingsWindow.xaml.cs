@@ -30,6 +30,10 @@ namespace SafeSave.UI.Views
             {
                 _context.Logger.Info("SettingsWindow", "Settings window loaded (first layout done).");
             };
+            Closed += delegate
+            {
+                _context.Logger.Info("SettingsWindow", "Settings window closed.");
+            };
 
             EffectiveSettings initial = context.GetSettingsForActiveOrGlobal();
             _context.Logger.Info("SettingsWindow", "Settings values loaded.");
