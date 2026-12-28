@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Threading;
-using Autodesk.Revit.UI;
 using Microsoft.Win32;
 using SafeSave.Core.Models;
 using SafeSave.Engine;
@@ -354,11 +353,11 @@ namespace SafeSave.UI.Views
             {
                 // v1.0.16: confirm HERE (normal window UI context), never with
                 // a modal dialog inside the ExternalEvent handler.
-                TaskDialog dialog = new TaskDialog(Strings.Error_BackupCountTitle);
+                Autodesk.Revit.UI.TaskDialog dialog = new Autodesk.Revit.UI.TaskDialog(Strings.Error_BackupCountTitle);
                 dialog.MainInstruction = string.Format(Strings.Error_BackupCountMessage, effective.MaximumBackups);
-                dialog.CommonButtons = TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No;
-                dialog.DefaultButton = TaskDialogResult.No;
-                if (dialog.Show() == TaskDialogResult.Yes)
+                dialog.CommonButtons = Autodesk.Revit.UI.TaskDialogCommonButtons.Yes | Autodesk.Revit.UI.TaskDialogCommonButtons.No;
+                dialog.DefaultButton = Autodesk.Revit.UI.TaskDialogResult.No;
+                if (dialog.Show() == Autodesk.Revit.UI.TaskDialogResult.Yes)
                 {
                     _context.RequestApplyBackupCount(active.Key, effective.MaximumBackups, true);
                 }
