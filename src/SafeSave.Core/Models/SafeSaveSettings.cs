@@ -27,7 +27,7 @@ namespace SafeSave.Core.Models
 
             SyncEnabled = false;
             SyncIntervalMinutes = 30;
-            SyncCommentTemplate = "SafeSave {user} {time}";
+            SyncCommentTemplate = "SAVITI {user} {time}";
             Relinquish = RelinquishChoice.KeepEverything;
             SyncJitterMaxSeconds = 90;
             SyncRetryMinutes = 5;
@@ -116,7 +116,7 @@ namespace SafeSave.Core.Models
             MaximumBackups = ClampInt(MaximumBackups, 0, 20);
             if (string.IsNullOrWhiteSpace(SyncCommentTemplate))
             {
-                SyncCommentTemplate = "SafeSave {user} {time}";
+                SyncCommentTemplate = "SAVITI {user} {time}";
             }
         }
 

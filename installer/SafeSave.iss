@@ -14,9 +14,9 @@
 ; Uninstall removes the manifests and payloads. Per-user data under
 ; %LocalAppData%\SafeSave (settings, snapshots, logs) is deliberately preserved.
 
-#define MyAppName "SafeSave for Revit"
-#define MyAppVersion "1.0.18"
-#define MyAppPublisher "SafeSave"
+#define MyAppName "SAVITI for Revit"
+#define MyAppVersion "1.0.19"
+#define MyAppPublisher "SAVITI"
 #define MyAppExeName "SafeSave.dll"
 #define AddInClientId "C4E7B219-5A6D-4F03-8B1C-2D3E4F5A6B7C"
 
@@ -34,7 +34,7 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=Output
-OutputBaseFilename=SafeSave-Setup-{#MyAppVersion}
+OutputBaseFilename=Saviti-Setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -111,7 +111,7 @@ begin
     '<?xml version="1.0" encoding="utf-8" standalone="no"?>' + #13#10 +
     '<RevitAddIns>' + #13#10 +
     '  <AddIn Type="Application">' + #13#10 +
-    '    <Name>SafeSave</Name>' + #13#10 +
+    '    <Name>SAVITI</Name>' + #13#10 +
     '    <Assembly>' + PayloadAssembly(StageFolder) + '</Assembly>' + #13#10 +
     '    <ClientId>{#AddInClientId}</ClientId>' + #13#10 +
     '    <FullClassName>SafeSave.App</FullClassName>' + #13#10 +

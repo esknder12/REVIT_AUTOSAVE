@@ -1,17 +1,17 @@
-# SafeSave for Revit
+# SAVITI for Revit
 
 Timed auto-save, recovery snapshots and safe sync for Autodesk Revit — so a crash
 costs you at most one save interval of work.
 
-SafeSave saves (or synchronizes) on a schedule, keeps separate timestamped
+SAVITI saves (or synchronizes) on a schedule, keeps separate timestamped
 recovery snapshots you can reopen without ever touching the original file, and
 shows at a glance whether the open project is protected. It is written from
 scratch in C#/WPF against the Revit API, with no third-party runtime dependencies.
 
-> Working release name: **SafeSave**. Built for Revit **2023, 2024, 2025, 2026 and 2027**.
+> Working release name: **SAVITI**. Built for Revit **2023, 2024, 2025, 2026 and 2027**.
 
-**⬇ Download the installer:** [SafeSave-Setup-1.0.18.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.18)
-Run it on the PC with Revit installed — it detects your Revit version(s) and installs the matching payload. Then restart Revit: the **SafeSave** tab appears in the ribbon.
+**⬇ Download the installer:** [Saviti-Setup-1.0.19.exe](https://github.com/esknder12/REVIT_AUTOSAVE/releases/tag/v1.0.19)
+Run it on the PC with Revit installed — it detects your Revit version(s) and installs the matching payload. Then restart Revit: the **SAVITI** tab appears in the ribbon.
 
 ## What it does
 
@@ -22,7 +22,7 @@ Run it on the PC with Revit installed — it detects your Revit version(s) and i
 | Never breaks work | If a command, transaction, edit mode or dialog is active, the save waits (“Finish your command to save”) and runs as soon as you finish. |
 | Visible skips | Never-saved, read-only, detached, linked, central-opened-directly and low-disk cases are skipped with the reason shown in the status panel and activity list. |
 | Recovery snapshots | After each successful save a verified copy is saved beside the project file (same folder, no subfolder) named `<Project>.0001.rvt`, `<Project>.0002.rvt`, `<Project>.0003.rvt`, .... Retention: last 10 per project, 10 GB total. **Restore opens a copy — the original is never overwritten.** |
-| Team sync | Optional, off by default, separate 30-minute interval, comment template (`SafeSave {user} {time}`), your choice of what to relinquish, a small random delay so PCs don’t sync together, and silent local-save + retry when the server is busy. |
+| Team sync | Optional, off by default, separate 30-minute interval, comment template (`SAVITI {user} {time}`), your choice of what to relinquish, a small random delay so PCs don’t sync together, and silent local-save + retry when the server is busy. |
 | Backup cleanup | Scans a folder for Revit numbered backups (`Name.0001.rvt/.rfa`), previews them, always keeps the newest, and moves the rest to the Recycle Bin. Central models are never touched. |
 | On/off per project | The ribbon **Auto-save** button toggles protection for the current project only. |
 
@@ -44,11 +44,11 @@ flat 1px borders, 30px controls, status always as **icon + text**.
 
 ## Install
 
-Close Revit, then run `SafeSave-Setup-1.0.0.exe`. It detects each installed
+Close Revit, then run `Saviti-Setup-1.0.0.exe`. It detects each installed
 Revit (2023–2027) and registers only those. Silent deployment:
 
 ```bat
-SafeSave-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+Saviti-Setup-1.0.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 > Revit 2027 note: Autodesk moved the all-users add-in folder to

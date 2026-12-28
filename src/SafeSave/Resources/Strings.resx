@@ -42,7 +42,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
   <!-- Ribbon -->
-  <data name="Ribbon_Tab" xml:space="preserve"><value>SafeSave</value></data>
+  <data name="Ribbon_Tab" xml:space="preserve"><value>SAVITI</value></data>
   <data name="Ribbon_Toggle" xml:space="preserve"><value>Auto-save</value></data>
   <data name="Ribbon_ToggleTooltip" xml:space="preserve"><value>Turn auto-save on or off for this project</value></data>
   <data name="Ribbon_SaveNow" xml:space="preserve"><value>Save now</value></data>
@@ -52,9 +52,9 @@
   <data name="Ribbon_CleanBackups" xml:space="preserve"><value>Clean backups</value></data>
   <data name="Ribbon_CleanBackupsTooltip" xml:space="preserve"><value>Preview Revit backup files, then move old ones to the Recycle Bin</value></data>
   <data name="Ribbon_Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Ribbon_SettingsTooltip" xml:space="preserve"><value>SafeSave settings</value></data>
+  <data name="Ribbon_SettingsTooltip" xml:space="preserve"><value>SAVITI settings</value></data>
   <data name="Ribbon_StatusPanel" xml:space="preserve"><value>Status panel</value></data>
-  <data name="Ribbon_StatusPanelTooltip" xml:space="preserve"><value>Show or hide the SafeSave status panel</value></data>
+  <data name="Ribbon_StatusPanelTooltip" xml:space="preserve"><value>Show or hide the SAVITI status panel</value></data>
 
   <!-- Model kinds -->
   <data name="Model_Local" xml:space="preserve"><value>Local project</value></data>
@@ -131,7 +131,7 @@
   <data name="Activity_SlowSave" xml:space="preserve"><value>Saving {0} took {1}. Consider a longer interval in Settings.</value></data>
 
   <!-- Settings -->
-  <data name="Settings_Title" xml:space="preserve"><value>SafeSave Settings</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>SAVITI Settings</value></data>
   <data name="Settings_General" xml:space="preserve"><value>General</value></data>
   <data name="Settings_Snapshots" xml:space="preserve"><value>Snapshots</value></data>
   <data name="Settings_TeamSync" xml:space="preserve"><value>Team sync</value></data>
@@ -170,9 +170,9 @@
   <data name="Settings_LockedNote" xml:space="preserve"><value>Some settings are set by your BIM manager (company settings are locked) and cannot be changed here.</value></data>
   <data name="Settings_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Settings_Save" xml:space="preserve"><value>Save settings</value></data>
-  <data name="Settings_ExportDialogTitle" xml:space="preserve"><value>Export SafeSave settings</value></data>
-  <data name="Settings_ImportDialogTitle" xml:space="preserve"><value>Import SafeSave settings</value></data>
-  <data name="Settings_FilterJson" xml:space="preserve"><value>SafeSave settings (*.json)|*.json|All files (*.*)|*.*</value></data>
+  <data name="Settings_ExportDialogTitle" xml:space="preserve"><value>Export SAVITI settings</value></data>
+  <data name="Settings_ImportDialogTitle" xml:space="preserve"><value>Import SAVITI settings</value></data>
+  <data name="Settings_FilterJson" xml:space="preserve"><value>SAVITI settings (*.json)|*.json|All files (*.*)|*.*</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Please enter a number. The value was reset to a safe range.</value></data>
 
   <!-- Saving window -->
@@ -226,14 +226,14 @@
   <!-- Errors / prompts -->
   <data name="Error_Generic" xml:space="preserve"><value>Something went wrong: {0}</value></data>
   <data name="Error_SaveAsNeededTitle" xml:space="preserve"><value>First save needed</value></data>
-  <data name="Error_SaveAsNeeded" xml:space="preserve"><value>SafeSave cannot auto-save a project that has never been saved. Save the project once with Save As and protection will start.</value></data>
+  <data name="Error_SaveAsNeeded" xml:space="preserve"><value>SAVITI cannot auto-save a project that has never been saved. Save the project once with Save As and protection will start.</value></data>
   <data name="Error_CentralDirectTitle" xml:space="preserve"><value>Central model opened directly</value></data>
-  <data name="Error_CentralDirect" xml:space="preserve"><value>You opened the central model directly. SafeSave will not auto-save it, because saving a central file directly can overwrite colleagues' work. Close it and open your local copy instead.</value></data>
-    <data name="Error_DiskFull" xml:space="preserve"><value>SafeSave did not save because free disk space is below the set limit. Free some space, then save manually.</value></data>
+  <data name="Error_CentralDirect" xml:space="preserve"><value>You opened the central model directly. SAVITI will not auto-save it, because saving a central file directly can overwrite colleagues' work. Close it and open your local copy instead.</value></data>
+    <data name="Error_DiskFull" xml:space="preserve"><value>SAVITI did not save because free disk space is below the set limit. Free some space, then save manually.</value></data>
   <data name="Error_BackupCountTitle" xml:space="preserve"><value>Apply numbered backup count?</value></data>
-  <data name="Error_BackupCountMessage" xml:space="preserve"><value>Revit exposes the numbered-backup count only on Save As. SafeSave will save as the same file once, with {0} backups kept. A snapshot is taken first. Continue?</value></data>
-  <data name="Error_BackupCountCentral" xml:space="preserve"><value>For workshared models the numbered-backup count is set on the central model. Ask your BIM manager to resave the central model with the new count. SafeSave has not changed this file.</value></data>
+  <data name="Error_BackupCountMessage" xml:space="preserve"><value>Revit exposes the numbered-backup count only on Save As. SAVITI will save as the same file once, with {0} backups kept. A snapshot is taken first. Continue?</value></data>
+  <data name="Error_BackupCountCentral" xml:space="preserve"><value>For workshared models the numbered-backup count is set on the central model. Ask your BIM manager to resave the central model with the new count. SAVITI has not changed this file.</value></data>
   <data name="App_NoActiveDocument" xml:space="preserve"><value>Open a project first.</value></data>
-  <data name="Prompt_WarningTitle" xml:space="preserve"><value>SafeSave</value></data>
+  <data name="Prompt_WarningTitle" xml:space="preserve"><value>SAVITI</value></data>
   <data name="Common_Never" xml:space="preserve"><value>Never</value></data>
 </root>

@@ -3,7 +3,7 @@ name: Build SafeSave installer EXE
 # Builds the plugin for Revit 2023/2024, 2025, 2026 and 2027 on Windows
 # runners (no Revit install needed: reference-only Revit API NuGet packages),
 # then compiles the Inno Setup installer and uploads
-# SafeSave-Setup-1.0.0.exe as a downloadable artifact. Push a v* tag to also
+# Saviti-Setup-1.0.0.exe as a downloadable artifact. Push a v* tag to also
 # attach the EXE to a GitHub Release.
 
 on:
@@ -104,7 +104,7 @@ jobs:
       - name: Upload installer EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SafeSave-Setup-EXE
+          name: Saviti-Setup-EXE
           path: installer\Output\*.exe
           if-no-files-found: error
 
