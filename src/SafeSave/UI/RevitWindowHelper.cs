@@ -127,6 +127,26 @@ namespace SafeSave.UI
             }
         }
 
+        /// <summary>Close every modeless window we opened. Called from
+        /// App.OnShutdown so our windows die in a controlled way on the UI
+        /// thread instead of being destroyed abruptly during Revit's own
+        /// teardown (v1.0.18; pilot log: crash right after "SafeSave
+        /// stopped", i.e. during exit).</summary>
+        public static void CloseAllModeless()
+        {
+            List<Window> windows;
+            lock (OpenModelessByType)
+            {
+                windows = new List<Window>(OpenModelessByType.Values);
+                OpenModelessByType.Clear();
+            }
+            foreach (Window window in windows)
+            {
+                try { window.Close(); }
+                catch { }
+            }
+        }
+
         /// <summary>Show a dialog; returns DialogResult as a nullable bool (Esc = null).</summary>
         public static bool? ShowDialog(Window window, UIApplication uiApp)
         {

@@ -35,6 +35,7 @@ namespace SafeSave
         public static ServiceContext Context { get; private set; }
 
         private bool _paneShownAtStartup;
+        private StatusPane _statusPane;
         private UIControlledApplication _controlledApplication;
 
         public Result OnStartup(UIControlledApplication application)
@@ -123,6 +124,19 @@ namespace SafeSave
             try
             {
                 UnsubscribeEvents(application);
+                // v1.0.18: close our windows and release the panel view-model
+                // OURSELVES, while the UI thread is still healthy, instead of
+                // leaving Revit's teardown to destroy them abruptly.
+                try { SafeSave.UI.RevitWindowHelper.CloseAllModeless(); }
+                catch { }
+                try
+                {
+                    if (_statusPane != null && _statusPane.ViewModel != null)
+                    {
+                        _statusPane.ViewModel.Dispose();
+                    }
+                }
+                catch { }
                 if (Context != null)
                 {
                     Context.Shutdown();
@@ -264,6 +278,7 @@ namespace SafeSave
                 return;
             }
             StatusPane pane = new StatusPane(Context);
+            _statusPane = pane;
             application.RegisterDockablePane(StatusPaneId, Strings.Ribbon_Tab, pane);
         }
 
