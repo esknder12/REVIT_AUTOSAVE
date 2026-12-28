@@ -40,6 +40,7 @@ namespace SafeSave.UI.ViewModels
         private static readonly Brush GreyTint = Freeze("#EEF0F3");
 
         private readonly ServiceContext _context;
+        private int _refreshPending;
 
         private string _projectTitle;
         private string _modelKindLabel;
@@ -147,10 +148,23 @@ namespace SafeSave.UI.ViewModels
                     RefreshNow();
                     return;
                 }
-                app.Dispatcher.BeginInvoke(new Action(RefreshNow));
+                // Coalesce: at most one queued refresh. The scheduler ticks
+                // every second; without this, refreshes pile up in the
+                // dispatcher queue while Revit is busy (modal command,
+                // saving) and then flood the UI thread afterwards (v1.0.16).
+                if (System.Threading.Interlocked.Exchange(ref _refreshPending, 1) == 1)
+                {
+                    return;
+                }
+                app.Dispatcher.BeginInvoke(new Action(delegate
+                {
+                    System.Threading.Interlocked.Exchange(ref _refreshPending, 0);
+                    RefreshNow();
+                }));
             }
             catch
             {
+                System.Threading.Interlocked.Exchange(ref _refreshPending, 0);
                 // Dispatcher gone (Revit closing): nothing to refresh.
             }
         }

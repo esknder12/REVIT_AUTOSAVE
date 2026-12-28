@@ -53,6 +53,9 @@ namespace SafeSave.Engine
 
         public void Execute(UIApplication uiApp)
         {
+            // v1.0.16: never start work while Revit is shutting down - the
+            // UI/document world is being torn down under us.
+            if (uiApp == null || _context.IsShutdown) return;
             // v1.0.3 freeze fix: never run two Execute passes at once. A nested
             // message pump (dialogs, dispatcher work) can make Revit re-enter
             // this handler while the outer pass is still on the stack; nesting
@@ -142,7 +145,7 @@ namespace SafeSave.Engine
                     DoFirstRun(state);
                     break;
                 case SaveRequestKind.ApplyBackupCount:
-                    DoApplyBackupCount(uiApp, state, request.BackupCount);
+                    DoApplyBackupCount(uiApp, state, request.BackupCount, request.BackupCountConfirmed);
                     break;
                 default:
                     DoSaveOrSync(uiApp, state, request);
@@ -572,7 +575,7 @@ namespace SafeSave.Engine
             catch { }
         }
 
-        private void DoApplyBackupCount(UIApplication uiApp, DocumentState state, int backupCount)
+        private void DoApplyBackupCount(UIApplication uiApp, DocumentState state, int backupCount, bool confirmed)
         {
             Document doc = state.Document;
             if (doc == null || backupCount <= 0) return;
@@ -591,12 +594,16 @@ namespace SafeSave.Engine
                 return;
             }
 
-            TaskDialog dialog = new TaskDialog(Strings.Error_BackupCountTitle);
-            dialog.MainInstruction = string.Format(Strings.Error_BackupCountMessage, backupCount);
-            dialog.CommonButtons = TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No;
-            dialog.DefaultButton = TaskDialogResult.No;
-            if (dialog.Show() != TaskDialogResult.Yes)
+            // v1.0.16: a MODAL TaskDialog must never be shown inside the
+            // ExternalEvent handler (it pumps a nested message loop inside
+            // Execute - freeze/crash risk). The user confirms in the
+            // Settings window instead; this handler only runs the Save As.
+            if (!confirmed)
             {
+                _context.Logger.Warn("SaveHandler",
+                    "Backup-count change for " + title + " was not confirmed; skipped.");
+                _context.AddActivity(ActivityKind.Skipped,
+                    string.Format(Strings.Activity_Skipped, title, "backup count change not confirmed"));
                 return;
             }
 

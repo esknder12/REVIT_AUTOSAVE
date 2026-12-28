@@ -29,6 +29,7 @@ namespace SafeSave.Engine
         public SaveRequestKind Kind { get; set; }
         public bool Force { get; set; }
         public int BackupCount { get; set; }
+        public bool BackupCountConfirmed { get; set; }
     }
 
     /// <summary>
@@ -41,6 +42,7 @@ namespace SafeSave.Engine
         private readonly object _activityLock = new object();
         private readonly List<ActivityEntry> _activity = new List<ActivityEntry>();
         private string _activeDocumentKey;
+        private volatile bool _shutdown;
 
         public ServiceContext()
         {
@@ -76,6 +78,13 @@ namespace SafeSave.Engine
         /// <summary>Latest UIApplication seen (startup events, commands, handler).</summary>
         public UIApplication UiApp { get; set; }
 
+        /// <summary>True once Shutdown() ran: no new work may be queued or
+        /// executed after this point (Revit is closing) - v1.0.16.</summary>
+        public bool IsShutdown
+        {
+            get { return _shutdown; }
+        }
+
         public string ActiveDocumentKey
         {
             get { return _activeDocumentKey; }
@@ -95,6 +104,7 @@ namespace SafeSave.Engine
 
         public void Shutdown()
         {
+            _shutdown = true;
             try { Scheduler.Stop(); }
             catch { }
             Logger.Info("ServiceContext", "SafeSave stopped.");
@@ -292,19 +302,20 @@ namespace SafeSave.Engine
             QueueRequest(new SaveRequest { DocumentKey = documentKey, Kind = kind, Force = force });
         }
 
-        public void RequestApplyBackupCount(string documentKey, int backupCount)
+        public void RequestApplyBackupCount(string documentKey, int backupCount, bool confirmed)
         {
             QueueRequest(new SaveRequest
             {
                 DocumentKey = documentKey,
                 Kind = SaveRequestKind.ApplyBackupCount,
-                BackupCount = backupCount
+                BackupCount = backupCount,
+                BackupCountConfirmed = confirmed
             });
         }
 
         public void QueueRequest(SaveRequest request)
         {
-            if (request == null) return;
+            if (request == null || _shutdown) return;
             SaveHandler.Enqueue(request);
             Logger.Info("ServiceContext",
                 "Queued " + request.Kind + " for document " + request.DocumentKey + ".");

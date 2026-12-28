@@ -109,7 +109,22 @@ namespace SafeSave.UI
                     OpenModelessByType.Remove(key);
                 }
             };
-            window.Show();
+            try
+            {
+                window.Show();
+            }
+            catch
+            {
+                // Never leave a window that failed to show registered as open:
+                // the next click must create a fresh instance (v1.0.16).
+                Window failed;
+                if (OpenModelessByType.TryGetValue(key, out failed) &&
+                    object.ReferenceEquals(failed, window))
+                {
+                    OpenModelessByType.Remove(key);
+                }
+                throw;
+            }
         }
 
         /// <summary>Show a dialog; returns DialogResult as a nullable bool (Esc = null).</summary>

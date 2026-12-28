@@ -17,6 +17,8 @@ namespace SafeSave.Engine
         private readonly Action<string, bool, bool> _onDue;
         private Timer _timer;
         private int _ticking;
+        private readonly object _tickLock = new object();
+        private volatile bool _stopped;
 
         /// <summary>Raised every tick (any thread) so the panel can refresh its countdown.</summary>
         public event Action Ticked;
@@ -29,6 +31,7 @@ namespace SafeSave.Engine
 
         public void Start()
         {
+            _stopped = false;
             if (_timer == null)
             {
                 _timer = new Timer(Tick, null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
@@ -37,10 +40,16 @@ namespace SafeSave.Engine
 
         public void Stop()
         {
+            _stopped = true;
             Timer timer = Interlocked.Exchange(ref _timer, null);
             if (timer != null)
             {
                 timer.Dispose();
+            }
+            // Wait for any in-flight tick to finish so nothing raises an
+            // ExternalEvent while Revit is shutting down (v1.0.16).
+            lock (_tickLock)
+            {
             }
         }
 
@@ -51,12 +60,16 @@ namespace SafeSave.Engine
 
         private void Tick(object state)
         {
+            if (_stopped) return;
             if (Interlocked.Exchange(ref _ticking, 1) == 1)
             {
                 return; // previous tick still running; skip this one
             }
+            lock (_tickLock)
+            {
             try
             {
+                if (_stopped) return;
                 DateTime now = DateTime.Now;
                 foreach (string key in _tracker.SnapshotKeys())
                 {
@@ -82,6 +95,7 @@ namespace SafeSave.Engine
             finally
             {
                 Interlocked.Exchange(ref _ticking, 0);
+            }
             }
         }
     }

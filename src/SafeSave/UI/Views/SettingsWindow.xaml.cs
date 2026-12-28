@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Threading;
+using Autodesk.Revit.UI;
 using Microsoft.Win32;
 using SafeSave.Core.Models;
 using SafeSave.Engine;
@@ -81,7 +82,9 @@ namespace SafeSave.UI.Views
                     _context.Logger.Info("SettingsWindow",
                         "Building section: " + sectionName + ".");
                     build();
-                    SectionsPanel.UpdateLayout();
+                    // v1.0.16: no forced UpdateLayout() - forcing layout inside
+                    // a layout-priority callback is needless re-entrancy; the
+                    // normal layout pass renders the section.
                     _context.Logger.Info("SettingsWindow",
                         "Section built: " + sectionName + ".");
                 }
@@ -349,7 +352,16 @@ namespace SafeSave.UI.Views
 
             if (_viewModel.BackupCountChanged && active != null)
             {
-                _context.RequestApplyBackupCount(active.Key, effective.MaximumBackups);
+                // v1.0.16: confirm HERE (normal window UI context), never with
+                // a modal dialog inside the ExternalEvent handler.
+                TaskDialog dialog = new TaskDialog(Strings.Error_BackupCountTitle);
+                dialog.MainInstruction = string.Format(Strings.Error_BackupCountMessage, effective.MaximumBackups);
+                dialog.CommonButtons = TaskDialogCommonButtons.Yes | TaskDialogCommonButtons.No;
+                dialog.DefaultButton = TaskDialogResult.No;
+                if (dialog.Show() == TaskDialogResult.Yes)
+                {
+                    _context.RequestApplyBackupCount(active.Key, effective.MaximumBackups, true);
+                }
             }
 
             // Modeless (v1.0.6): DialogResult cannot be set on a non-modal
