@@ -15,7 +15,7 @@
 ; %LocalAppData%\SafeSave (settings, snapshots, logs) is deliberately preserved.
 
 #define MyAppName "SafeSave for Revit"
-#define MyAppVersion "1.0.16"
+#define MyAppVersion "1.0.17"
 #define MyAppPublisher "SafeSave"
 #define MyAppExeName "SafeSave.dll"
 #define AddInClientId "C4E7B219-5A6D-4F03-8B1C-2D3E4F5A6B7C"

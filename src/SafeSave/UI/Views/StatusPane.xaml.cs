@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 using Autodesk.Revit.UI;
 using SafeSave.Engine;
 using SafeSave.UI.ViewModels;
@@ -55,6 +57,21 @@ namespace SafeSave.UI.Views
         public StatusViewModel ViewModel
         {
             get { return _viewModel; }
+        }
+
+        // Credit link (v1.0.17): open the author's LinkedIn in the default
+        // browser. Never let a failure escape into the dispatcher.
+        private void OnCreditNavigate(object sender, RequestNavigateEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch
+            {
+                try { Process.Start(e.Uri.AbsoluteUri); }
+                catch { }
+            }
         }
 
         public void SetupDockablePane(DockablePaneProviderData data)

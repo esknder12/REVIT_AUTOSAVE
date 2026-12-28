@@ -113,6 +113,19 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+
+      <!-- Credit (pilot request, v1.0.17): below Recent activity. -->
+      <StackPanel Margin="0,24,0,0" HorizontalAlignment="Center">
+        <TextBlock Style="{StaticResource CaptionText}" HorizontalAlignment="Center">
+          <Run Text="created by " />
+          <Hyperlink NavigateUri="https://www.linkedin.com/in/esknder-zinabie-38859b364/"
+                     RequestNavigate="OnCreditNavigate" FontWeight="SemiBold">ESKUTI</Hyperlink>
+        </TextBlock>
+        <TextBlock Style="{StaticResource CaptionText}" HorizontalAlignment="Center" Margin="0,2,0,0" TextWrapping="Wrap">
+          <Hyperlink NavigateUri="https://www.linkedin.com/in/esknder-zinabie-38859b364/"
+                     RequestNavigate="OnCreditNavigate">https://www.linkedin.com/in/esknder-zinabie-38859b364/</Hyperlink>
+        </TextBlock>
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </Page>
